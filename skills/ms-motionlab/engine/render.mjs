@@ -189,6 +189,10 @@ const SFX_SYNTH = {
   riser: { d: 2.5, g: `aevalsrc=exprs=${E("0.35*sin(2*PI*(120*t+90*t*t))*(t/2.5)+0.25*(random(0)*2-1)*(t/2.5)^2")}:d=2.5:s=48000,highpass=f=150,afade=t=out:st=2.35:d=0.15` },
   heartbeat: { d: 1.1, g: `aevalsrc=exprs=${E("0.9*sin(2*PI*48*t)*(exp(-28*t)+0.75*exp(-28*max(0,t-0.28))*gte(t,0.28))")}:d=1.1:s=48000,lowpass=f=400` },
   ding: { d: 1.4, g: `aevalsrc=exprs=${E("0.5*sin(2*PI*1318.5*t)*exp(-4*t)+0.22*sin(2*PI*2637*t)*exp(-7*t)")}:d=1.4:s=48000` },
+  notif: { d: 0.7, g: `aevalsrc=exprs=${E("0.42*sin(2*PI*988*t)*exp(-16*t)*lt(t,0.13)+0.42*sin(2*PI*1480*(t-0.13))*exp(-9*(t-0.13))*gte(t,0.13)")}:d=0.7:s=48000` },
+  kirim: { d: 0.35, g: `aevalsrc=exprs=${E("0.3*sin(2*PI*(450+2600*t)*t)*exp(-11*t)")}:d=0.35:s=48000` },
+  getar: { d: 1, g: `aevalsrc=exprs=${E("0.55*sin(2*PI*165*t)*(0.6+0.4*sin(2*PI*37*t))*lt(mod(t,0.5),0.32)")}:d=1:s=48000,lowpass=f=600` },
+  ketik: { d: 1, g: `aevalsrc=exprs=${E("0.5*(random(0)*2-1)*exp(-70*mod(t+0.03*sin(7*t),0.13))")}:d=1:s=48000,highpass=f=1800,lowpass=f=7000` },
   pop: { d: 0.25, g: `aevalsrc=exprs=${E("0.7*sin(2*PI*(900-2400*t)*t)*exp(-30*t)")}:d=0.25:s=48000` },
   thunder: { d: 4, g: `anoisesrc=d=4:c=brown:a=1:r=48000,lowpass=f=420,volume=2.2,afade=t=in:d=0.04,afade=t=out:st=0.4:d=3.6:curve=exp` },
 };
@@ -312,15 +316,21 @@ async function main() {
       } else if (text) d = text.split(/\s+/).length / 2.4;
       if (k > 0) at += ln.gap ?? lineGap;
       if (file) audios.push({ file, at: start + at });
-      const cap = ln.caption === false ? "" : (typeof ln.caption === "string" ? ln.caption : text);
+      const cap = ln.caption === false || (ln.chat && ln.caption == null) ? "" : (typeof ln.caption === "string" ? ln.caption : text);
       const ws = cap ? alignWords(cap, words, d).map((w) => ({ ...w, start: w.start + start + at, end: w.end + start + at })) : [];
       if (capCfg.enabled && sc.captions !== false && ws.length) {
         const label = capCfg.speakers === false || who === "narator" ? null : (c.name || who.charAt(0).toUpperCase() + who.slice(1));
         chunkWords(ws, sc.maxWords || capCfg.maxWords).forEach((ch) => chunks.push({ ...ch, who, label, color: c.captionColor || c.color || null }));
       }
       capWords.push(...ws);
-      lines.push({ who, text, start: at, end: at + d, expr: ln.expr, action: ln.action, bubble: ln.bubble, look: ln.look, words: ws.map((w) => ({ start: w.start - start, end: w.end - start })) });
+      const { sfx: _s, audio: _a, ...extra } = ln;   // field lain (chat, ticks, deleted, …) diteruskan ke scene.html
+      lines.push({ ...extra, who, text, start: at, end: at + d, words: ws.map((w) => ({ start: w.start - start, end: w.end - start })) });
       for (const fx of ln.sfx || []) (sc.sfx = sc.sfx || []).push({ ...fx, at: at + (fx.at || 0) });
+      // bunyi HP otomatis untuk baris chat (matikan: "chatSound": false)
+      if (ln.chat && ln.chatSound !== false && sc.data?.phone) {
+        if (ln.chat === "out") { for (let s = 0; s < d - 0.3; s += 1) sc.sfx = [...(sc.sfx || []), { synth: "ketik", at: at + s, volume: 0.5 }]; sc.sfx.push({ synth: "kirim", at: at + d + 0.15, volume: 0.7 }); }
+        else sc.sfx = [...(sc.sfx || []), { synth: (sc.data.phone.mode === "lock" ? "getar" : "notif"), at: Math.max(0, at - 0.05), volume: 0.8 }];
+      }
       at += d;
     }
     const dur = sc.duration ?? Math.max(sc.minDuration ?? 1.5, at + pad);
@@ -510,6 +520,15 @@ async function main() {
       if (name) s.sfx.push({ synth: name, at: name.startsWith("whoosh") ? -0.35 : 0.02, volume: name === "hit" ? 0.55 : 0.4 });
     });
   }
+  // bunyi HP untuk pesan di data.phone.messages (pesan dari baris dialog sudah diberi bunyi di buildDialog)
+  scenes.forEach((s) => {
+    const ph = s.data.phone; if (!ph || !Array.isArray(ph.messages)) return;
+    for (const m of ph.messages) {
+      if (m.sound === false || ["out", "me"].includes(m.side || m.from)) continue;
+      const at = m.at ?? (m.line != null && s.data.lines?.[m.line] ? s.data.lines[m.line].start : 0);
+      s.sfx.push({ synth: ph.mode === "lock" ? "getar" : "notif", at: Math.max(0, at), volume: 0.8 });
+    }
+  });
   scenes.forEach((s) => { if (s.data.lightning) s.sfx.push({ synth: "thunder", at: (s.data.lightningAt ?? 0.3) + 0.15, volume: 0.7 }); });
   const inputs = [], filters = [], voiceLabels = [];
   let idx = 1;

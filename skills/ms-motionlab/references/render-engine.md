@@ -212,6 +212,29 @@ File yang tidak ada otomatis jatuh ke `diam` / `netral`. Wajah ditempel di atas 
 - Tokoh: `x` (-1 kiri … 1 kanan; default disebar otomatis), `facing` (1/-1, default saling berhadapan), `scale`, `action`/`expr` awal. `charScale` per scene.
 - Gerak otomatis: napas, badan goyang saat bicara, kepala mengangguk, gemetar saat `takut`/`kaget`, hentakan kecil saat ganti pose, kedip acak, pendengar menoleh.
 
+**Layar HP / chat (`data.phone`)**
+Aplikasi chat generik (bukan tiruan aplikasi tertentu) untuk adegan pesan masuk/keluar. Baris dialog dengan `"chat"` otomatis jadi gelembung yang tersinkron dengan suaranya.
+```jsonc
+"data": { "phone": {
+  "mode": "full",            // full (HP besar di tengah, latar blur) | side (HP di samping, tokoh tetap terlihat) | lock (layar kunci + notifikasi)
+  "contact": "Saya", "avatar": "tokoh/bima/wajah-netral-tutup.png", "status": "",   // status default "online"; otomatis "mengetik…"
+  "clock": "23.47", "date": "Kamis, 12 Maret",   // jam status bar / layar kunci, chip tanggal (false = tanpa chip)
+  "theme": "dark",           // dark | light
+  "continue": true,          // lanjutkan riwayat chat dari HP scene sebelumnya
+  "x": 0.45, "scale": 1, "at": 0, "until": 8, "dim": 0.45, "blur": 0.5,
+  "messages": [ { "side": "in", "text": "Aku udah di halte nih", "at": 1.2, "time": "07.02" },          // pesan tanpa suara
+                { "side": "out", "text": "Siapa ini?", "at": 4, "typingFor": 1.5, "ticks": 1 } ] } },
+"lines": [
+  { "who": "bima2036", "chat": "in", "text": "Besok pagi jangan ke Halte Cempaka.", "chatTime": "23.47" },  // muncul saat suara mulai, didahului "mengetik…"
+  { "who": "bima", "chat": "out", "text": "Siapa ini?", "ticks": 1, "readAfter": 2 },   // diketik di kolom input selama dibaca, terkirim di akhir baris
+  { "who": "bima2036", "chat": "in", "reveal": "type", "deleted": 0.8, "text": "Kalau kamu ke halte itu, Ibu akan..." }
+]
+```
+- `chat`: `in` (pesan masuk) | `out` (Bima mengetik). Baris chat tidak diberi caption (teksnya sudah di gelembung); paksa dengan `"caption": "…"`. Pengirim `in` tidak ikut muncul sebagai tokoh.
+- `ticks`: `1` (terkirim) | `2` (sampai) | `"read"` (biru); `readAfter`: detik setelah terkirim berubah biru.
+- `deleted`: berubah jadi "Pesan ini telah dihapus" (angka = detik setelah baris selesai). `reveal: "type"`: huruf muncul satu per satu selama dibaca. `typing`: lama indikator mengetik sebelum pesan masuk (default 0.9).
+- Bunyi otomatis: `notif` (pesan masuk; `getar` di mode lock), `ketik` + `kirim` (pesan keluar). Matikan per baris dengan `"chatSound": false`, per pesan dengan `"sound": false`. SFX ini juga bisa dipakai manual: `{ "synth": "notif" }`.
+
 **Bikin aset dengan Gemini (paket prompt)**
 Engine tidak memanggil AI gambar; ia menyusun prompt yang tinggal ditempel ke aplikasi Gemini, lengkap dengan nama file tujuan.
 ```jsonc

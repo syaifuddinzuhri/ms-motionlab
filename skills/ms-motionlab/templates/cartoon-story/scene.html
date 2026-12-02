@@ -19,6 +19,7 @@
   .grade{position:fixed;inset:0;pointer-events:none;z-index:40}
   .vign{position:fixed;inset:0;pointer-events:none;z-index:60}
   #text{position:fixed;inset:0;z-index:50;pointer-events:none}
+  #phone{position:fixed;inset:0;z-index:55;pointer-events:none}
   .tb{gap:1.4vmin}
   .kicker{font-weight:900;letter-spacing:.3em;font-size:3.2vmin;color:var(--accent);text-shadow:0 .3vmin 1.2vmin rgba(0,0,0,.8)}
   .title{font-family:var(--display),Impact,sans-serif;font-size:11vmin;line-height:1;letter-spacing:.03em;-webkit-text-stroke:.35vmin #1a0f08;text-shadow:0 .7vmin 0 #1a0f08,0 1vmin 3vmin rgba(0,0,0,.6)}
@@ -30,6 +31,7 @@
 <div class="grade" id="tint"></div>
 <div class="vign" id="vign"></div>
 <div id="text"></div>
+<div id="phone"></div>
 <script type="module">
 // Template cartoon-story: tokoh "wayang potongan" dari gambar (pose + wajah) yang hidup mengikuti dialog.
 // Aset per tokoh (folder cast[id].folder):
@@ -41,6 +43,7 @@ import { ease, clamp, lerp, seeded } from "/_engine/lib/anim.js";
 import { createFX, cameraMove, flickerAt } from "/_engine/lib/fx.js";
 import { textBlock, animateText, place } from "/_engine/lib/kinetic.js";
 import { lipSync } from "/_engine/lib/character.js";
+import { buildPhone } from "/_engine/lib/phone.js";
 
 const GRADES = {
   netral:    { f: "", tint: "transparent", vign: 0.25, fog: 0 },
@@ -54,7 +57,7 @@ const GRADES = {
 };
 const SHOTS = { wide: 1, medium: 1.35, close: 2.0, extreme: 2.8 };
 
-let cfg, timeline, fx, W, H, shots = [], texts = [], built = {};
+let cfg, timeline, fx, W, H, shots = [], texts = [], phones = [], built = {};
 const castCfg = () => cfg.cast || {};
 const folderOf = (id) => (castCfg()[id] || {}).folder || `tokoh/${id}`;
 
@@ -106,7 +109,7 @@ async function illustrate(src, style) {
 // ---------- tokoh di scene ----------
 function slots(n) { return n === 1 ? [0] : n === 2 ? [-0.36, 0.36] : n === 3 ? [-0.5, 0, 0.5] : Array.from({ length: n }, (_, i) => -0.6 + (1.2 * i) / (n - 1)); }
 function charsOf(d) {
-  const fromLines = d.lines ? [...new Set(d.lines.map((l) => l.who).filter((w) => w && w !== "narator" && castCfg()[w] !== undefined))] : [];
+  const fromLines = d.lines ? [...new Set(d.lines.filter((l) => l.chat !== "in" && l.chat !== true).map((l) => l.who).filter((w) => w && w !== "narator" && castCfg()[w] !== undefined))] : [];
   const raw = (d.characters || fromLines).map((c) => (typeof c === "string" ? { id: c } : { ...c }));
   const pos = slots(raw.length);
   return raw.map((c, i) => ({ ...c, x: c.x ?? pos[i], facing: c.facing ?? (raw.length > 1 ? (pos[i] < 0 ? 1 : -1) : 1) }));
@@ -234,6 +237,14 @@ window.video = {
     for (const [k, v] of Object.entries(config.theme || {})) document.documentElement.style.setProperty("--" + k, v);
     for (const [i, sc] of tl.entries()) shots.push(await buildShot(sc, i));
     texts = tl.map((sc, i) => buildText(sc, i));
+    // layar HP (data.phone): pesan chat, tersinkron dengan baris dialog "chat": "in"|"out"
+    let prevPhone = null;
+    for (const sc of tl) {
+      const sp = sc.data.phone;
+      if (!sp) { phones.push(null); continue; }
+      const P = await buildPhone(sp, { W, H, lines: sc.data.lines || [], prev: sp.continue ? prevPhone : null });
+      document.getElementById("phone").appendChild(P.el); phones.push(P); prevPhone = P;
+    }
     fx = createFX({ mood: config.mood || "none", target: null, fog: false, particles: null, vignette: 0, tint: "transparent", ...(config.fx || {}) });
     await Promise.all(Object.keys(exists).map((k) => exists[k]));
   },
@@ -243,6 +254,9 @@ window.video = {
     shots.forEach((S, j) => S.el.style.display = j === i ? "block" : "none");
     texts.forEach((tx, j) => tx && (tx.box.style.display = j === i ? "flex" : "none"));
     const S = shots[i], g = S.g;
+    phones.forEach((P, j) => P && j !== i && (P.el.style.display = "none"));
+    const ph = phones[i] ? phones[i].frame(local) : { show: 0 };
+    S.el.style.filter = ph.show > 0.01 ? `blur(${(ph.show * (d.phone.blur ?? 0.5)).toFixed(3)}vmin)` : "";
     const cur = poseChars(S, sc, local, t);
     camera(S, sc, local, t, cur, st.shake || { x: 0, y: 0, r: 0 });
     // warna per scene (bisa pindah dari hangat ke horor antar-scene)

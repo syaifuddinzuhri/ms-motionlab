@@ -27,6 +27,10 @@ const POSE_EN = {
   pegangkepala: "both hands on the head",
   jongkok: "squatting down",
   mikir: "one hand on the chin, thinking",
+  hp: "holding a smartphone with both hands at chest height, looking down at the screen",
+  telepon: "holding a smartphone to the ear with one hand, on a phone call",
+  nulis: "holding a small notebook in one hand and writing in it with a pen",
+  kruk: "standing with a crutch under one arm, one leg in a white cast",
 };
 const EXPR_EN = {
   netral: "a calm neutral expression",
