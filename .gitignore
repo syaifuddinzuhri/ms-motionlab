@@ -4,3 +4,4 @@ node_modules/
 *.srt
 still-*.png
 .DS_Store
+output/

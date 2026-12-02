@@ -13,7 +13,6 @@ Dua mode:
 /plugin marketplace add https://github.com/syaifuddinzuhri/ms-motionlab.git
 /plugin install ms-motionlab@ms-motionlab
 ```
-Repo private → yang install butuh akses repo (login `gh`/git).
 
 Engine render disiapkan **otomatis** saat sesi Claude Code dimulai (hook `SessionStart`, jalan di background, butuh Node.js 18+). Dependensinya disimpan di folder data plugin, jadi tetap ada setelah update.
 
