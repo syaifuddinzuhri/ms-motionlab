@@ -13,16 +13,33 @@ Dua mode:
 /plugin marketplace add https://github.com/syaifuddinzuhri/ms-motionlab.git
 /plugin install ms-motionlab@ms-motionlab
 ```
-Update: `/plugin marketplace update ms-motionlab`. Repo private → yang install butuh akses repo (login `gh`/git).
+Repo private → yang install butuh akses repo (login `gh`/git).
 
-Sekali setelah install, siapkan engine render (Node.js 18+):
-```bash
-cd ~/.claude/plugins/marketplaces/ms-motionlab/skills/ms-motionlab/engine && npm run setup
+Engine render disiapkan **otomatis** saat sesi Claude Code dimulai (hook `SessionStart`, jalan di background, butuh Node.js 18+). Dependensinya disimpan di folder data plugin, jadi tetap ada setelah update.
+
+### Update
+Auto-update (sekali atur): tambahkan ke `~/.claude/settings.json`
+```json
+"extraKnownMarketplaces": {
+  "ms-motionlab": {
+    "source": { "source": "git", "url": "https://github.com/syaifuddinzuhri/ms-motionlab.git" },
+    "autoUpdate": true
+  }
+}
 ```
-(Atau minta Claude: "setup engine MS MotionLab".)
+Atau lewat `/plugin` → Marketplaces → ms-motionlab → Enable auto-update.
+
+Update manual:
+```
+/plugin marketplace update ms-motionlab
+/plugin update ms-motionlab@ms-motionlab
+```
+Restart sesi Claude Code setelah update.
+
+**Buat yang ngembangin plugin:** naikkan `version` di `.claude-plugin/plugin.json` tiap rilis, commit, push. Tanpa naik versi, update nggak terdeteksi.
 
 ### Manual
-Salin `skills/ms-motionlab/` ke `~/.claude/skills/`, lalu `npm run setup` di folder `engine/`.
+Salin `skills/ms-motionlab/` ke `~/.claude/skills/`, lalu `npm run setup` di folder `engine/` (tanpa hook otomatis).
 
 ### Claude.ai / desktop app (mode paket produksi saja)
 Zip folder `skills/ms-motionlab/` (tanpa `node_modules`), upload di Settings → Capabilities → Skills.
@@ -30,6 +47,8 @@ Zip folder `skills/ms-motionlab/` (tanpa `node_modules`), upload di Settings →
 ## Isi
 ```
 .claude-plugin/            marketplace.json + plugin.json
+hooks/hooks.json           SessionStart: siapkan engine otomatis
+scripts/ensure-engine.sh   install/link dependensi engine (sekali per versi)
 skills/ms-motionlab/
   SKILL.md                 alur utama + aturan konten
   references/              render-engine, genre-presets, prompt-gambar-video,

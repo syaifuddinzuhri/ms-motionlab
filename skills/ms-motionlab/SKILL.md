@@ -67,7 +67,7 @@ Ditulis buat didengar: kalimat pendek, satu ide per kalimat, bahasa ngobrol, bua
 
 ## Mode A: Render MP4
 Ikuti `references/render-engine.md`. Ringkasnya:
-1. Setup engine sekali (`npm run setup` di `engine/`).
+1. Pastikan engine siap: plugin menyiapkannya otomatis saat sesi mulai. Kalau `engine/node_modules` belum ada, jalankan `npm run setup` di `engine/` (detail di `references/render-engine.md`).
 2. Salin template ke folder kerja user: `lowpoly-3d` (animasi 3D berkarakter, serial cerita, dunia kecil) atau `motion-2d` (explainer, listicle, kuis, angka, slideshow gambar AI). Bisa juga bikin `scene.html` sendiri dari nol (Three.js/Canvas/SVG/CSS) selama ikut kontraknya.
 3. Isi `video.json`: `format` sesuai brief, `voice` sesuai bahasa, satu scene = satu kalimat/ide naskah, `data` buat shot/teks/gambar.
 4. Ubah `scene.html` sesuai cerita: lokasi, objek, karakter, shot per scene.

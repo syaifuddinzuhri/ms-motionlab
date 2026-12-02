@@ -148,6 +148,7 @@ function startServer(projectDir) {
   const types = { ".html": "text/html", ".js": "text/javascript", ".mjs": "text/javascript", ".css": "text/css", ".json": "application/json", ".png": "image/png", ".jpg": "image/jpeg", ".jpeg": "image/jpeg", ".webp": "image/webp", ".svg": "image/svg+xml", ".glb": "model/gltf-binary", ".gltf": "model/gltf+json", ".mp4": "video/mp4", ".webm": "video/webm", ".mp3": "audio/mpeg", ".wav": "audio/wav", ".ttf": "font/ttf", ".otf": "font/otf", ".woff2": "font/woff2" };
   const server = http.createServer((req, res) => {
     let p = decodeURIComponent(new URL(req.url, "http://x").pathname);
+    if (p === "/favicon.ico") { res.writeHead(204); return res.end(); }
     let base = projectDir;
     if (p.startsWith("/_engine/")) { base = ENGINE_DIR; p = p.slice("/_engine".length); }
     const file = path.normalize(path.join(base, p));

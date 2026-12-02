@@ -4,10 +4,13 @@ Engine di folder `engine/` skill ini. Alurnya: `scene.html` (Three.js / Canvas /
 
 Kebutuhan: Node.js 18+, internet (suara TTS Microsoft Edge gratis + Google Fonts). ffmpeg & Chromium dipasang otomatis lewat npm.
 
-## Setup (sekali)
+## Setup
+Kalau dipasang sebagai plugin, engine disiapkan otomatis saat sesi mulai (hook `SessionStart`, background, ±30 dtk pertama kali). Cek dulu: kalau `engine/node_modules` belum ada, jalankan salah satu:
 ```bash
-cd <folder-skill>/engine && npm run setup
+bash <folder-plugin>/scripts/ensure-engine.sh    # versi plugin (dependensi tahan update)
+cd <folder-skill>/engine && npm run setup         # versi manual
 ```
+Kalau render gagal karena modul nggak ketemu, tunggu sebentar (install background mungkin masih jalan) atau jalankan `npm run setup`. Log install: `~/.claude/plugins/data/<plugin>/setup.log`.
 
 ## Alur kerja
 1. Salin template ke folder kerja user (jangan render di dalam folder skill):

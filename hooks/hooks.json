@@ -1,0 +1,12 @@
+{
+  "description": "Siapkan engine render MS MotionLab otomatis (termasuk setelah plugin di-update)",
+  "hooks": {
+    "SessionStart": [
+      {
+        "hooks": [
+          { "type": "command", "command": "bash \"${CLAUDE_PLUGIN_ROOT}/scripts/ensure-engine.sh\"", "timeout": 10 }
+        ]
+      }
+    ]
+  }
+}
