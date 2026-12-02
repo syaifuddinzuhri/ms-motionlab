@@ -15,7 +15,8 @@ Kalau render gagal karena modul nggak ketemu, tunggu sebentar (install backgroun
 ## Alur kerja
 1. Salin template ke folder kerja user (jangan render di dalam folder skill):
    - `templates/lowpoly-3d` → animasi 3D low-poly berkarakter (serial cerita, edukasi bertokoh, dunia kecil)
-   - `templates/motion-2d` → motion graphic/explainer/listicle/kuis/slideshow gambar AI
+   - `templates/modern-2d` → **motion graphic modern** (edukasi, explainer, data, karakter 2D, dialog) dan `"preset": "hype"` untuk promo/event/olahraga
+   - `templates/motion-2d` → explainer klasik sederhana/slideshow gambar AI
    - `templates/cinematic-2d` → cerita sinematik 2.5D (horor, misteri, drama, sejarah, dokumenter): lokasi berlapis parallax, tokoh, sosok, gambar AI
 2. Edit `video.json` (naskah per scene) dan `scene.html` (visual) sesuai brief.
 3. Cek still dulu (murah): `node <engine>/render.mjs <proyek> --preview --still 2,8,15` → lihat PNG-nya pakai Read. Perbaiki komposisi, caption ketutup, objek kepotong.
@@ -81,7 +82,7 @@ Aturan wajib:
 - Ukuran ikut `width/height` (responsif, pakai `vmin`), supaya satu scene bisa dirender portrait maupun landscape.
 - Caption digambar engine; jangan bikin caption sendiri. Sisakan area bawah ±20% (portrait) / ±12% (landscape) bebas dari teks penting.
 - Aset lokal (gambar AI, model .glb, font) taruh di folder proyek dan panggil dengan path relatif.
-- Library engine bisa di-import: `/_engine/lib/anim.js`, `/_engine/lib/lowpoly.js`, Three.js via importmap `"three": "/_engine/node_modules/three/build/three.module.js"`.
+- Library engine bisa di-import: `/_engine/lib/anim.js`, `/_engine/lib/lowpoly.js`, `/_engine/lib/modern.js`, `/_engine/lib/character.js`, `/_engine/lib/viz.js`, Three.js via importmap `"three": "/_engine/node_modules/three/build/three.module.js"`.
 
 ## Library
 **`anim.js`**: `ease.*` (outCubic, outBack, outElastic, outBounce, inOutCubic, …), `lerp`, `clamp`, `remap`, `keyframes(keys, t)`, `seeded(seed)`, `wobble(t)`, `inOut(local, dur)` (fade masuk/keluar), `typewriter(text, local)`.
@@ -95,6 +96,47 @@ Urutan lapisan (z-index): scene < 20 kabut < 30 partikel < 40 tint < **50 teks k
 **`kinetic.js`** (teks): `textBlock(parent, text, {cls, by:'word'|'char'})`, `animateText(el, preset, local, dur, {delay})` dengan preset `rise|mask|blur|punch|slide|scale|type|glitch|fade` (masuk bertahap + keluar halus otomatis), `place(box, position)` posisi aman `upper|center|top|lower-third|left|right|top-left|bottom-left`, `PRESETS_BY_MOOD`.
 
 **`lowpoly.js`** tambahan: `createStage({ mood: 'siang'|'pagi'|'senja'|'malam'|'horor'|'mendung' })` untuk suasana cahaya, `handheld(camera, t, amount)` setelah `cameraPath`.
+
+**`modern.js`** (gaya modern): `PALETTES` (`edu`, `neon`, `ocean`, `sunset`, `forest`, `royal`, `mono`, `fire`, `sport`, `promo`, terang: `candy`, `pastel`, `paper`), `palette(nama|objek)`, `applyTheme(P)` (CSS var `--bg1 --bg2 --c1..--c4 --text --ink --glass --soft`), `createBackground(el, {style, palette})` → `.frame(t, cam)`, `createTransitions({palette, root, defaultType})` → `.frame(ctx)`, `createConfetti`, `createLiquid` (cairan 3D), `marker(kata, p)` (garis stabilo), `newsprintURL()`, `rgba`, `shade`.
+
+**`character.js`** (karakter 2D SVG ber-rig): `createCharacter({skin, hair, hairColor, outfit, shirt, pants, skirt, glasses, mustache, tie, accent, scale})` → `{el, frame(t, {action, expression, talk, prev, local, facing, lookX, lookY})}`. `talk: true` = lip-sync otomatis dari waktu kata TTS. `CAST` siap pakai: `guru`, `siswa`, `siswi`, `ilmuwan`, `bapak`, `ibu`, `anak`, `kreator`, `pemuda`, `pemudi`. `SKIN`: `terang`, `kuning`, `sawo`, `coklat`, `gelap`.
+- hair: `short`, `long`, `bun`, `curly`, `ponytail`, `spiky`, `bald`, `hijab`, `peci`, `cap` · outfit: `shirt`, `kemeja`, `hoodie`, `coat` (jas lab), `batik`, `jacket`
+- action: `idle`, `talk`, `explain`, `wave`, `point-left/right`, `present-left/right`, `think`, `cheer`, `shrug`, `walk`, `clap`, `hips`, `thumbs`, `write`
+- expression: `neutral`, `happy`, `excited`, `surprised`, `sad`, `think`, `serious`, `wink`
+
+**`viz.js`** (chart animatif): `createViz(spec, palette)` → `{el, frame(local, dur)}`. `type`: `bar`, `hbar`, `line`, `donut`, `ring`, `pictogram`, `timeline`, `steps`, `checklist`, `compare`, `counter`. Opsi umum: `items`, `prefix`, `suffix`, `decimals`, `max`, `delay`.
+
+## Template modern-2d
+Tingkat `video.json`:
+```jsonc
+"preset": "hype",            // opsional: hype (promo/event/olahraga) | clean; preset mengisi palette, transition, fx, background, font judul
+"palette": "ocean",          // nama palet modern.js, atau "theme": { "colors": [...4 warna], "font": "Poppins" }
+"background": "mesh",        // background default (bisa ditimpa per scene dengan data.bg)
+"transition": ["wipe","circle","slices"],   // default bergiliran; per scene: data.transition
+"mood": "none",              // efek film fx.js di atas (grain dll.), default none (bersih)
+"cast": { "guru": { "shirt": "#ffd166" }, "budi": { "hair": "spiky", "outfit": "hoodie", "shirt": "#7b5cff" } },  // id dari CAST atau baru
+"liquidColor": "#a855f7",
+"captions": { "bottom": 0.06 }   // landscape 0.06; portrait 0.14–0.2
+```
+Per scene `data` (umum): `layout`, `kicker`, `title`, `highlight` (kata/array kata yang disorot), `subtitle`, `emoji`, `bg`, `transition`, `move` (`ramp`, `push-in`, `drift`, …), `textStyle`, `character` / `characters`, `side` (`left`|`right`), `speaker`, `rgb` (aberasi kromatik di awal scene), `liquid`, `confetti`.
+
+| layout | Data khusus | Untuk |
+|---|---|---|
+| `hero` | `emoji`, `kicker`, `title`, `highlight`, `subtitle` | Hook, judul bagian |
+| `talk` | `character`/`characters` (maks 2), `speaker`, `bubble` | Karakter bicara dengan balon; dialog 2 tokoh (pakai `voice` per scene) |
+| `bullets` | `items`: string atau `{icon, text}` | Poin berurutan |
+| `cards` | `items`: `{icon, title, text, color}` (2–4) | Konsep berdampingan |
+| `viz` | `viz`: spec viz.js | Data, siklus, langkah, timeline, perbandingan, checklist |
+| `stat` | `value`, `prefix`, `suffix`, `label`, `decimals` | Satu angka besar |
+| `tags` | `tags`: `{w, r, c}`, `labelAt` | Bedah kalimat/istilah berlabel |
+| `quote` | `title` (kutipan), `subtitle` (sumber) | Kutipan |
+| `media` | `image` | Gambar dalam kartu 3D + Ken Burns |
+| `poster` | `lines`: string atau `{t, c, s, x, at}` (`c`: indeks warna, `"white"`, atau hex; `s`: skala), `align`, `position`, `image` | Tipografi poster menghentak (hype) |
+| `photo` | sama dengan poster + `image` wajib, `pan` | Foto/still footage full layar + teks di samping subjek |
+| `lockup` | `logos` (path gambar atau emoji), `lines`, `subtitle` | Pembuka/penutup acara, logo |
+| `outro` | `cta`, `ctaIcon`, karakter opsional | Ajakan follow + confetti |
+
+Layout apa pun yang diberi `character` otomatis jadi dua kolom (karakter + isi). Pose karakter berpindah mulus kalau tokoh yang sama muncul di scene berikutnya. Contoh lengkap: `templates/modern-2d/video.json` (edukasi berkarakter) dan `video.hype.json` (promo).
 
 ## Template cinematic-2d (data per scene)
 ```jsonc
@@ -117,7 +159,7 @@ Urutan lapisan (z-index): scene < 20 kabut < 30 partikel < 40 tint < **50 teks k
 ```
 
 ## Memakai gambar/klip dari tool AI
-Generate gambar per scene (Midjourney/Imagen/Ideogram), simpan di `proyek/img/`. Untuk cerita: template `cinematic-2d` dengan `data.image` (latar) + `data.subjectImage` (tokoh PNG transparan) → gerak kamera 2.5D, kabut, partikel, grade, transisi di atasnya. Untuk explainer: `data.image` di `motion-2d` → Ken Burns.
+Generate gambar per scene (Midjourney/Imagen/Ideogram), simpan di `proyek/img/`. Untuk cerita: template `cinematic-2d` dengan `data.image` (latar) + `data.subjectImage` (tokoh PNG transparan) → gerak kamera 2.5D, kabut, partikel, grade, transisi di atasnya. Untuk explainer: layout `media` di `modern-2d` (atau `data.image` di `motion-2d`) → Ken Burns. Untuk promo: layout `photo` dengan `"preset": "hype"`.
 
 ## Checklist QA sebelum kirim
 - [ ] Still di 3–5 titik dicek: subjek kelihatan, nggak kepotong, caption nggak nutup wajah/teks

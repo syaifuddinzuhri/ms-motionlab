@@ -58,6 +58,15 @@ Engine menggambar dengan kode, jadi gaya bawaannya ilustrasi sinematik (siluet b
 
 Kalau user tidak punya gambar, pakai lokasi prosedural `cinematic-2d` dan katakan terus terang bahwa gayanya ilustrasi, bukan foto nyata.
 
+## 9. Gaya modern (motion graphic) & hype
+Untuk edukasi, explainer, data, dan promo, pakai template `modern-2d`. Standarnya:
+- **Background tidak pernah diam**: `mesh`, `aurora`, `grid`, `dots`, `waves`, `shapes`, `network`, `notebook`, `spotlight`, `gradient`, `newsprint`, `lights`. Boleh ganti per scene (`data.bg`) untuk reset perhatian.
+- **Transisi grafis** bergiliran otomatis (`wipe`, `circle`, `slices`, `ink`, `diagonal`, `pixel`) atau dipilih per scene: `blinds`, `zoom`, `whip`, `push`, `glitch`, `flare`, `rgb`, `paper`, `fade`, `cut`.
+- **Teks**: kata kunci di `highlight` jadi gradien + garis stabilo; kicker berbentuk pil kaca; isi berupa kartu kaca/chip/checklist yang muncul berurutan mengikuti narasi.
+- **Data selalu animatif**: bar, hbar, line, donut, ring, pictogram, timeline, steps, checklist, compare, counter.
+- **Karakter** menjelaskan sambil bergerak: pose (`explain`, `point-right`, `present-left`, `think`, `cheer`, `wave`, ...), ekspresi, kedip, lip-sync otomatis dari TTS. Pose berpindah mulus antar-scene.
+- **Hype** (`"preset": "hype"`, terinspirasi reel promo olahraga): poster teks condensed menghentak dengan RGB split, foto user dengan zoom ramp, flare cahaya, kertas koran, cairan 3D mengkilap, lampu sorot di penutup.
+
 ## Checklist sebelum kirim
 - [ ] Tiap scene punya gerak kamera, tidak ada dua yang sama berturut-turut
 - [ ] Ada lapisan depan/kedalaman dan suasana (`mood`) sesuai genre

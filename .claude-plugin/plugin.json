@@ -1,7 +1,7 @@
 {
   "name": "ms-motionlab",
-  "version": "0.4.0",
-  "description": "MS MotionLab: studio video AI untuk YouTube, Shorts, TikTok, Reels. Render MP4 sinematik langsung (cerita 2.5D, animasi 3D low-poly, motion graphic 2D + kamera bergerak, efek film, teks kinetik, narasi TTS, caption, ambience & SFX) atau paket produksi (naskah, storyboard, prompt AI, judul, thumbnail)",
+  "version": "0.5.0",
+  "description": "MS MotionLab: studio video AI untuk YouTube, Shorts, TikTok, Reels. Render MP4 sinematik langsung (cerita 2.5D, animasi 3D low-poly, motion graphic modern (karakter 2D ber-lip-sync, chart animatif, transisi grafis, gaya hype) + kamera bergerak, efek film, teks kinetik, narasi TTS, caption, ambience & SFX) atau paket produksi (naskah, storyboard, prompt AI, judul, thumbnail)",
   "author": {
     "name": "syaifuddinzuhri"
   },

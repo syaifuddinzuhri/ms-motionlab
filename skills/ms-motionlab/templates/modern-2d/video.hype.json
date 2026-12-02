@@ -1,0 +1,28 @@
+{
+  "title": "Promo Event Gaya Hype",
+  "output": "promo-hype",
+  "format": "9:16",
+  "fps": 30,
+  "scene": "scene.html",
+  "preset": "hype",
+  "voice": "id-ID-ArdiNeural",
+  "rate": "+12%",
+  "padding": 0.2,
+  "ambience": "epik",
+  "autoSfx": true,
+  "captions": { "maxWords": 4, "bottom": 0.14, "uppercase": true, "highlight": "#e3132c" },
+  "scenes": [
+    { "narration": "Dari semangat, perjuangan, hingga pembuktian.",
+      "data": { "layout": "lockup", "bg": "lights", "transition": "cut", "rgb": true, "logos": ["🏆"], "lines": ["LIGA", { "t": "PELAJAR", "c": 0 }], "subtitle": "Musim 2026" } },
+    { "narration": "Setiap keringat adalah bukti.",
+      "data": { "layout": "poster", "bg": "newsprint", "align": "left", "position": "lower", "lines": ["SETIAP", { "t": "KERINGAT", "c": 0 }, "ADALAH", { "t": "BUKTI", "c": 0, "s": 1.4 }],
+        "image_contoh": "img/atlet1.jpg (isi 'image' dengan foto/still footage sendiri → layout 'photo')" } },
+    { "narration": "Tunjukkan semangat olahragamu lewat karya terbaikmu.",
+      "data": { "layout": "poster", "bg": "newsprint", "liquid": true, "align": "center",
+        "lines": [ { "t": "TUNJUKKAN", "c": 0 }, { "t": "SEMANGAT", "c": 0 }, { "t": "OLAHRAGAMU", "c": 0 }, { "t": "LEWAT KARYA", "c": "white", "s": 0.8 }, { "t": "TERBAIKMU", "c": "white", "s": 0.8 } ] } },
+    { "narration": "Lebih dari seribu atlet pelajar siap bertanding.",
+      "data": { "layout": "stat", "bg": "lights", "kicker": "Atlet Pelajar", "value": 1200, "suffix": "+", "label": "siap bertanding" } },
+    { "narration": "Sampai jumpa di arena.",
+      "data": { "layout": "lockup", "bg": "lights", "logos": ["🏅"], "lines": ["SAMPAI JUMPA", { "t": "DI ARENA", "c": 0, "s": 1.2 }], "subtitle": "Liga Pelajar 2026" } }
+  ]
+}

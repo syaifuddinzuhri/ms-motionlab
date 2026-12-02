@@ -1,0 +1,351 @@
+<!doctype html>
+<html>
+<head>
+<meta charset="utf-8">
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@500;600;700;800&family=Anton&display=swap" rel="stylesheet">
+<style>
+  :root{--font:'Plus Jakarta Sans'}
+  html,body{margin:0;width:100vw;height:100vh;overflow:hidden;background:var(--bg1);font-family:var(--font),system-ui,sans-serif;color:var(--text)}
+  #bg,#tr,#world,#stage{position:absolute;inset:0}
+  #world{transform-origin:50% 45%}
+  #stage{display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:8vh 7vw 17vh;box-sizing:border-box}
+  .bar{position:fixed;left:0;top:0;height:.7vmin;background:linear-gradient(90deg,var(--c1),var(--c2));z-index:60;border-radius:0 1vmin 1vmin 0}
+  .kicker{display:inline-flex;align-items:center;gap:1.2vmin;font-weight:800;letter-spacing:.16em;font-size:2.7vmin;text-transform:uppercase;padding:1.1vmin 2.4vmin;border-radius:5vmin;
+    background:var(--glass);border:1px solid var(--glass-border);margin-bottom:2.6vmin;backdrop-filter:blur(8px)}
+  .kicker i{width:1.4vmin;height:1.4vmin;border-radius:50%;background:var(--c1);box-shadow:0 0 2vmin var(--c1)}
+  body.hype .title,body.hype .kicker{font-family:var(--display),var(--font);text-transform:uppercase;letter-spacing:.01em;font-weight:400}
+  body.hype .title{line-height:.98}
+  .title{font-weight:800;font-size:9.6vmin;line-height:1.06;letter-spacing:-.025em;max-width:86vw}
+  .title .hl .ki{background:linear-gradient(120deg,var(--c1),var(--c2));-webkit-background-clip:text;background-clip:text;color:transparent;padding:0 .02em}
+  .subtitle{font-weight:500;font-size:4.1vmin;color:var(--soft);margin-top:2.2vmin;max-width:72vw;line-height:1.3}
+  .emoji{font-size:15vmin;line-height:1;margin-bottom:2vmin;position:relative;filter:drop-shadow(0 2vmin 3vmin rgba(0,0,0,.3))}
+  .emoji::before{content:"";position:absolute;left:50%;top:50%;width:22vmin;height:22vmin;margin:-11vmin;border-radius:50%;background:radial-gradient(circle,var(--c1),transparent 65%);opacity:.35;z-index:-1}
+  .bullets{display:flex;flex-direction:column;gap:2vmin;margin-top:4vmin;align-items:stretch}
+  .bullet{display:flex;align-items:center;gap:2.2vmin;font-weight:700;font-size:4.2vmin;padding:1.6vmin 3.2vmin 1.6vmin 1.6vmin;border-radius:2.4vmin;
+    background:var(--glass);border:1px solid var(--glass-border);backdrop-filter:blur(10px);text-align:left;box-shadow:0 1vmin 4vmin rgba(0,0,0,.14)}
+  .bullet .ic{width:7vmin;height:7vmin;border-radius:1.8vmin;display:flex;align-items:center;justify-content:center;font-size:3.8vmin;font-weight:800;color:var(--ink);background:linear-gradient(135deg,var(--c1),var(--c2));flex:none}
+  .cards{display:grid;grid-template-columns:repeat(var(--n),1fr);gap:2.6vmin;margin-top:4vmin;width:100%;max-width:150vmin}
+  .card{padding:3.2vmin;border-radius:3vmin;background:var(--glass);border:1px solid var(--glass-border);backdrop-filter:blur(12px);text-align:left;display:flex;flex-direction:column;gap:1.3vmin;position:relative;overflow:hidden;box-shadow:0 1.4vmin 5vmin rgba(0,0,0,.16)}
+  .card::before{content:"";position:absolute;left:0;right:0;top:0;height:.9vmin;background:var(--cc)}
+  .card .ic{font-size:6.4vmin;line-height:1} .card h4{margin:0;font-size:4vmin;font-weight:800} .card p{margin:0;font-size:2.9vmin;color:var(--soft);font-weight:500;line-height:1.35}
+  .vizbox{width:100%;max-width:118vmin;margin-top:3vmin}
+  #stage.has-char .vizbox{max-width:none}
+  .chips{display:flex;gap:2vmin;margin-top:4vmin;justify-content:center;flex-wrap:wrap;align-items:flex-start}
+  .chip{display:flex;flex-direction:column;align-items:center;gap:1.5vmin}
+  .chip .w{font-weight:800;font-size:6.4vmin;padding:1.3vmin 2.6vmin;border-radius:2vmin;background:var(--glass);border:.5vmin solid var(--glass-border);white-space:nowrap}
+  .chip .r{font-weight:800;font-size:3.2vmin;padding:.7vmin 2vmin;border-radius:5vmin;color:var(--ink);white-space:nowrap}
+  .qmark{font-size:26vmin;line-height:.6;font-weight:800;background:linear-gradient(135deg,var(--c1),var(--c2));-webkit-background-clip:text;background-clip:text;color:transparent;height:12vmin}
+  .title.quote{font-size:7.4vmin;font-weight:700;letter-spacing:-.01em}
+  .media{width:min(110vmin,84vw);aspect-ratio:16/9;border-radius:3vmin;overflow:hidden;margin-top:3vmin;box-shadow:0 3vmin 8vmin rgba(0,0,0,.4);border:.6vmin solid var(--glass-border);position:relative}
+  .media div{position:absolute;inset:-6%;background-size:cover;background-position:center}
+  .cta{display:inline-flex;align-items:center;gap:2vmin;margin-top:4vmin;padding:2.4vmin 5vmin;border-radius:6vmin;font-weight:800;font-size:4.8vmin;color:var(--ink);background:linear-gradient(135deg,var(--c1),var(--c2));box-shadow:0 1.6vmin 5vmin rgba(0,0,0,.3);position:relative}
+  .cta .hand{position:absolute;right:-5vmin;bottom:-6vmin;font-size:8vmin}
+  /* karakter */
+  #stage.has-char{flex-direction:row;gap:3vw;text-align:left;padding-bottom:4vh}
+  #stage.side-right{flex-direction:row-reverse}
+  #stage.has-char .content{flex:1;display:flex;flex-direction:column;align-items:flex-start;justify-content:center;min-width:0;padding-bottom:13vh}
+  #stage.has-char .title{font-size:7.8vmin}
+  #stage.has-char .subtitle{max-width:none}
+  #stage.has-char .cards{--n:1!important;max-width:none}
+  .charcol{flex:0 0 auto;min-width:30%;height:100%;display:flex;align-items:flex-end;justify-content:center;gap:1vw}
+  .charcol svg,.talker svg{height:70vh;width:auto;flex:none}
+  #stage.L-talk{flex-direction:row;align-items:flex-end;gap:2vw;padding-bottom:4vh}
+  .talker{display:flex;align-items:flex-end;height:100%}
+  .bubblecol{flex:1;max-width:60vmin;align-self:center;margin-bottom:22vh;display:flex;justify-content:center}
+  .bubble{position:relative;background:#fff;color:#1b1636;font-weight:700;font-size:4.4vmin;line-height:1.25;padding:3vmin 3.6vmin;border-radius:3.4vmin;box-shadow:0 2vmin 6vmin rgba(0,0,0,.3);text-align:left}
+  .bubble::after{content:"";position:absolute;bottom:3vmin;width:0;height:0;border:2.2vmin solid transparent}
+  .bubble.from-left::after{left:-4vmin;border-right:2.6vmin solid #fff}
+  .bubble.from-right::after{right:-4vmin;border-left:2.6vmin solid #fff}
+  /* poster / foto / lockup (gaya promo-hype) */
+  .photo{position:absolute;inset:-10%;background-size:cover;background-position:center;z-index:0}
+  .photoShade{position:absolute;inset:0;z-index:0}
+  #stage>*:not(.photo):not(.photoShade){position:relative;z-index:1}
+  .poster{display:flex;flex-direction:column;font-family:var(--display),var(--font);text-transform:uppercase;line-height:.9;gap:.6vmin}
+  .poster .ln{display:block;font-size:12vmin;white-space:nowrap;text-shadow:0 .6vmin 2.4vmin rgba(0,0,0,.45)}
+  #stage.L-poster,#stage.L-photo{padding:9vh 8vw 17vh}
+  #stage.al-left{align-items:flex-start;text-align:left} #stage.al-right{align-items:flex-end;text-align:right}
+  #stage.al-left .poster{align-items:flex-start} #stage.al-right .poster{align-items:flex-end} .poster{align-items:center}
+  #stage.vp-upper{justify-content:flex-start} #stage.vp-lower{justify-content:flex-end}
+  .logos{display:flex;gap:3vmin;align-items:center;justify-content:center;margin-bottom:3vmin}
+  .logos img{height:12vmin;width:auto;filter:drop-shadow(0 1vmin 2vmin rgba(0,0,0,.5))} .logos span{font-size:11vmin;line-height:1}
+  .L-lockup .poster .ln{font-size:13vmin}
+  .L-lockup .subtitle{font-family:var(--display),var(--font);text-transform:uppercase;letter-spacing:.2em;color:var(--text);font-size:4.4vmin}
+  @media (orientation:portrait){
+    #stage{padding:9vh 7vw 27vh}
+    #stage.L-poster,#stage.L-photo{padding:9vh 7vw 27vh}
+    .title{font-size:10.5vmin}
+    .cards{--n:1!important}
+    #stage.has-char,#stage.side-right{flex-direction:column;text-align:center;padding-bottom:22vh;gap:2vh}
+    #stage.has-char .content{flex:none;align-items:center;padding-bottom:0}
+    .charcol{flex:0 0 auto;height:auto;order:2}
+    .charcol svg{height:30vh}
+    #stage.L-talk{flex-direction:column;align-items:center;justify-content:flex-end;padding-bottom:22vh}
+    .talkchars{display:flex;gap:6vw;align-items:flex-end}
+    .talker svg{height:36vh}
+    .bubblecol{flex:none;margin:0 0 3vh;max-width:none;align-self:stretch}
+    .bubble{font-size:5.2vmin}
+    .bubble::after{bottom:-4vmin;left:50%;margin-left:-2.2vmin;border:2.2vmin solid transparent;border-top:2.6vmin solid #fff}
+    .bubble.from-left::after,.bubble.from-right::after{right:auto;left:30%}
+    .bubble.from-right::after{left:70%}
+  }
+</style>
+</head>
+<body>
+<div id="bg"></div>
+<div id="tr"><div id="world"><div id="stage"></div></div></div>
+<div class="bar" id="bar"></div>
+<script type="module">
+import { ease, clamp, lerp, wobble } from "/_engine/lib/anim.js";
+import { createFX, cameraMove } from "/_engine/lib/fx.js";
+import { textBlock, animateText } from "/_engine/lib/kinetic.js";
+import { palette, applyTheme, createBackground, createTransitions, createConfetti, createLiquid, marker, rgba } from "/_engine/lib/modern.js";
+import { createCharacter, CAST } from "/_engine/lib/character.js";
+import { createViz } from "/_engine/lib/viz.js";
+
+const $ = (s) => document.querySelector(s);
+const stage = $("#stage"), world = $("#world");
+const MOVES = ["push-in", "drift", "pan-right", "pull-out", "pan-left", "tilt-up"];
+const TEXT_STYLES = ["rise", "mask", "slide", "punch", "scale", "blur"];
+let cfg, P, bgs = {}, tr, fx, confetti, liquid = null, cast = {}, built = -1, S = null, timelineRef;
+// preset gaya: hype = promo/olahraga/event (poster condensed, flare, RGB split, cairan, grain)
+const PRESETS = {
+  hype: { palette: "sport", transition: ["rgb", "flare", "whip", "paper", "glitch"], display: "Anton", fx: { mood: "dokumenter", letterbox: 0, grain: 0.08, vignette: 0.6 }, background: "newsprint" },
+  clean: { palette: "edu", display: "Plus Jakarta Sans", fx: { mood: "none" }, background: "mesh" },
+};
+
+const mk = (cls, html = "", parent = stage, tag = "div") => { const e = document.createElement(tag); e.className = cls; e.innerHTML = html; parent.appendChild(e); return e; };
+const norm = (s) => String(s).toLowerCase().replace(/[^\p{L}\p{N}]/gu, "");
+
+function getBg(style) {
+  if (!bgs[style]) { const el = document.createElement("div"); $("#bg").appendChild(el); bgs[style] = createBackground(el, { style, palette: P, seed: 3 + Object.keys(bgs).length }); bgs[style].el = el; }
+  return bgs[style];
+}
+function getChar(id) {
+  if (!cast[id]) cast[id] = createCharacter({ ...(CAST[id] || {}), ...((cfg.cast || {})[id] || {}) });
+  return cast[id];
+}
+// daftar karakter di scene: data.character (string/obj) atau data.characters (array)
+function charsOf(d, layout) {
+  const raw = d.characters || (d.character ? [d.character] : []);
+  return raw.map((c, i) => {
+    const o = typeof c === "string" ? { id: c } : { ...c };
+    const side = d.side || "left";
+    o.action = o.action || d.action || (layout === "talk" ? "talk" : layout === "outro" ? "wave" : side === "left" ? "present-right" : "present-left");
+    o.expression = o.expression || d.expression || "happy";
+    o.talk = d.speaker ? d.speaker === o.id : (o.talk ?? (i === 0 && d.talk !== false));
+    if (o.facing == null && layout === "talk" && raw.length > 1) o.facing = i === 0 ? 1 : -1;
+    return o;
+  });
+}
+
+function build(sc) {
+  const d = sc.data, L = d.layout || "hero";
+  stage.innerHTML = "";
+  S = { parts: [], title: null, hl: [], vizzes: [], chars: [], bubble: null, chips: [], media: null, cta: null, emoji: null, lines: [], photo: null, L };
+  const chars = charsOf(d, L);
+  stage.className = "L-" + L + (chars.length && L !== "talk" ? " has-char side-" + (d.side || "left") : "");
+  let content = stage, charCol = null;
+  if (L === "talk") {
+    const left = chars[0], right = chars[1];
+    const wrapChars = innerHeight > innerWidth ? mk("talkchars") : null;
+    const bubbleCol = mk("bubblecol", "", stage);
+    if (wrapChars) stage.appendChild(wrapChars);
+    const host = wrapChars || stage;
+    chars.forEach((c, i) => { const w = document.createElement("div"); w.className = "talker"; w.appendChild(getChar(c.id).el); S.chars.push({ ...c, wrap: w }); });
+    if (wrapChars) S.chars.forEach((c) => host.appendChild(c.wrap));
+    else { stage.insertBefore(S.chars[0].wrap, bubbleCol); if (S.chars[1]) stage.appendChild(S.chars[1].wrap); }
+    const speakerIdx = Math.max(0, chars.findIndex((c) => c.talk));
+    if (d.bubble || d.title) {
+      const b = mk("bubble " + (speakerIdx === 1 ? "from-right" : "from-left"), "", bubbleCol);
+      S.bubble = b; S.title = textBlock(b, d.bubble || d.title, { cls: "", by: "word" });
+    }
+  } else if (chars.length) {
+    charCol = mk("charcol"); content = mk("content");
+    chars.forEach((c) => { const w = document.createElement("div"); w.className = "talker"; w.appendChild(getChar(c.id).el); charCol.appendChild(w); S.chars.push({ ...c, wrap: w }); });
+  }
+  if (L !== "talk") {
+    if (d.emoji) S.emoji = S.parts[S.parts.push({ el: mk("emoji", d.emoji, content), kind: "pop" }) - 1].el;
+    if (d.kicker) S.parts.push({ el: mk("kicker", `<i></i>${d.kicker}`, content), kind: "rise" });
+    if (L === "quote") S.parts.push({ el: mk("qmark", "“", content), kind: "pop" });
+    if (d.title && !["poster", "photo", "lockup"].includes(L)) {
+      S.title = textBlock(content, d.title, { cls: "title" + (L === "quote" ? " quote" : ""), by: "word" });
+      const hl = [].concat(d.highlight || []).map(norm);
+      S.title.querySelectorAll(".kw").forEach((w) => { if (hl.includes(norm(w.textContent))) { w.classList.add("hl"); S.hl.push(w); } });
+    }
+    if (d.subtitle) S.parts.push({ el: mk("subtitle", d.subtitle, content), kind: "rise", delay: 0.55 });
+  }
+  const dur = sc.duration, spread = (i, n, from = 0.7) => from + (i * Math.max(0.3, dur - from - 1.1)) / Math.max(1, n);
+  if (L === "bullets") {
+    const box = mk("bullets", "", content), items = d.items || [];
+    items.forEach((it, i) => {
+      const o = typeof it === "string" ? { text: it } : it;
+      const e = mk("bullet", `<span class="ic" style="background:linear-gradient(135deg,${P.colors[i % 4]},${P.colors[(i + 1) % 4]})">${o.icon ?? i + 1}</span><span>${o.text}</span>`, box);
+      S.parts.push({ el: e, kind: "slide", delay: spread(i, items.length) });
+    });
+  }
+  if (L === "cards") {
+    const items = d.items || [], box = mk("cards", "", content); box.style.setProperty("--n", Math.min(items.length, 4));
+    items.forEach((it, i) => {
+      const e = mk("card", `${it.icon ? `<div class="ic">${it.icon}</div>` : ""}<h4>${it.title ?? ""}</h4>${it.text ? `<p>${it.text}</p>` : ""}`, box);
+      e.style.setProperty("--cc", it.color || P.colors[i % 4]);
+      S.parts.push({ el: e, kind: "flip", delay: spread(i, items.length, 0.6) });
+    });
+  }
+  if (L === "viz" || L === "stat") {
+    const spec = L === "stat" ? { type: "counter", value: d.value, prefix: d.prefix, suffix: d.suffix, label: d.label, decimals: d.decimals } : d.viz;
+    const box = mk("vizbox", "", content), v = createViz({ delay: 0.5, ...spec }, P);
+    box.appendChild(v.el); S.vizzes.push(v);
+    if (spec.type === "ring") box.style.maxWidth = "80vmin";
+  }
+  if (L === "tags") {
+    const box = mk("chips", "", content);
+    (d.tags || []).forEach((it, i) => {
+      const c = it.c || P.colors[i % 4];
+      const e = mk("chip", `<div class="w">${it.w}</div>${it.r ? `<div class="r" style="background:${c}">${it.r}</div>` : ""}`, box);
+      S.chips.push({ el: e, c, i, n: d.tags.length });
+    });
+  }
+  if (L === "media" && d.image) {
+    const m = mk("media", `<div style="background-image:url('${d.image}')"></div>`, content);
+    S.media = m; S.parts.push({ el: m, kind: "tilt", delay: 0.4 });
+  }
+  if (L === "poster" || L === "photo" || L === "lockup") {
+    stage.classList.add("al-" + (d.align || (L === "lockup" ? "center" : "left")), "vp-" + (d.position || "center"));
+    if (d.image) {
+      S.photo = mk("photo", "", stage); S.photo.style.backgroundImage = `url('${d.image}')`;
+      const side = d.align === "right" ? "270deg" : d.align === "center" ? "0deg" : "90deg";
+      mk("photoShade", "", stage).style.background = d.align === "center" ? "linear-gradient(0deg,rgba(0,0,0,.65),rgba(0,0,0,.1) 60%)" : `linear-gradient(${side},rgba(0,0,0,.7),rgba(0,0,0,0) 65%)`;
+    }
+    if (L === "lockup" && d.logos) {
+      const lg = mk("logos", (d.logos || []).map((x) => /\.(png|jpe?g|webp|svg)$/i.test(x) ? `<img src="${x}">` : `<span>${x}</span>`).join(""), content);
+      S.parts.push({ el: lg, kind: "pop", delay: 0.15 });
+    }
+    const raw = d.lines || String(d.title || "").split(/\s+/).filter(Boolean);
+    const box = mk("poster", "", content);
+    raw.forEach((x, i) => {
+      const o = typeof x === "string" ? { t: x } : x;
+      const col = o.c === "white" ? "var(--text)" : typeof o.c === "number" ? P.colors[o.c] : o.c || (i % 2 ? "var(--c1)" : "var(--text)");
+      const e = mk("ln", o.t, box, "span");
+      e.style.color = col; e.style.fontSize = (o.s || 1) * (innerHeight > innerWidth ? 15 : 12) + "vmin";
+      if (o.x) e.style.marginLeft = o.x * 10 + "vmin";
+      S.lines.push({ el: e, i, delay: (o.at ?? 0.15 + i * 0.13) });
+    });
+    if (L === "lockup") { const st = content.querySelector(".subtitle"); if (st) content.appendChild(st); }
+  }
+  if (L === "outro") {
+    const b = mk("cta", `${d.ctaIcon ?? "🔔"} <span>${d.cta ?? "Ikuti untuk video berikutnya"}</span><span class="hand">👆</span>`, content);
+    S.cta = b; S.parts.push({ el: b, kind: "pop", delay: 0.7 });
+  }
+  S.textStyle = d.textStyle || TEXT_STYLES[sc.index % TEXT_STYLES.length];
+  // aksi scene sebelumnya (buat transisi pose yang mulus)
+  const prev = timelineRef[sc.index - 1];
+  const prevChars = prev ? charsOf(prev.data, prev.data.layout || "hero") : [];
+  S.chars.forEach((c) => { const pc = prevChars.find((p) => p.id === c.id); c.prev = pc ? pc.action : null; c.enter = !pc; });
+}
+
+window.video = {
+  setup({ config, timeline }) {
+    const pre = PRESETS[config.preset] || {};
+    cfg = { ...pre, ...config, fx: { ...(pre.fx || {}), ...(config.fx || {}) } };
+    config = cfg; timelineRef = timeline;
+    if (config.preset === "hype") document.body.classList.add("hype");
+    document.documentElement.style.setProperty("--display", `'${config.display || pre.display || "Plus Jakarta Sans"}'`);
+    P = palette(config.palette || (config.theme && config.theme.palette) || "edu");
+    if (config.theme) { if (config.theme.colors) P.colors = config.theme.colors; if (config.theme.font) document.documentElement.style.setProperty("--font", `'${config.theme.font}'`); }
+    applyTheme(P);
+    fx = createFX({ mood: config.mood || config.fx.mood || "none", target: $("#bg"), transition: "cut", ...config.fx });
+    if (timeline.some((s) => s.data.liquid)) liquid = createLiquid(document.body, { palette: P, color: config.liquidColor || P.colors[0] });
+    tr = createTransitions({ palette: P, root: $("#tr"), defaultType: config.transition || undefined });
+    confetti = createConfetti(document.body, { palette: P });
+    [...new Set(timeline.map((s) => s.data.bg || config.background || "mesh"))].forEach(getBg);
+    timeline.forEach((s) => charsOf(s.data, s.data.layout || "hero").forEach((c) => getChar(c.id)));
+  },
+  frame(t, ctx) {
+    const { scene: sc, local } = ctx, d = sc.data, dur = sc.duration;
+    if (built !== sc.index) { build(sc); built = sc.index; }
+    // background aktif + kamera halus
+    const bgStyle = d.bg || cfg.background || "mesh";
+    Object.entries(bgs).forEach(([k, b]) => (b.el.style.display = k === bgStyle ? "block" : "none"));
+    const mv = d.move || (cfg.preset === "hype" ? "ramp" : MOVES[sc.index % MOVES.length]);
+    const cam = mv === "ramp"
+      ? { z: 1 + 0.14 * (1 - ease.outExpo(clamp(local / 0.7))) + 0.05 * (local / dur), x: Math.sin(t * 7) * 0.25 * (1 - clamp(local / 0.7)), y: 0 }
+      : cameraMove(mv, local, dur, { strength: 0.5 });
+    world.style.transform = `translate(${(cam.x * 0.35).toFixed(3)}vmin,${(cam.y * 0.35).toFixed(3)}vmin) scale(${lerp(1, cam.z, 0.3).toFixed(4)})`;
+    bgs[bgStyle].frame(t, { x: -cam.x, y: -cam.y });
+    fx.frame(t, ctx);
+    $("#bar").style.width = (t / ctx.total) * 100 + "%";
+    const ex = ease.inOutQuad(clamp((dur - local) / 0.3));
+    // judul / isi balon
+    if (S.title) animateText(S.title, S.L === "talk" ? "rise" : S.textStyle, local, dur, { delay: S.L === "talk" ? 0.45 : 0.25 });
+    S.hl.forEach((w, j) => marker(w, (local - 0.9 - j * 0.25) / 0.5, rgba(P.colors[0], 0.85), { height: 0.1, skew: -12 }));
+    if (S.hl.length) S.hl.forEach((w) => { const m = w.querySelector(".mk"); if (m) { m.style.bottom = "-.04em"; m.style.opacity = ex; } });
+    // bagian lain: masuk bertahap sesuai jenis
+    S.parts.forEach((p, i) => {
+      const q = clamp((local - (p.delay ?? 0.1 + i * 0.14)) / 0.6), k = ease.outBack(q), e = ease.outExpo(q);
+      let tf = "";
+      if (p.kind === "slide") tf = `translateX(${(1 - e) * -10}vmin)`;
+      else if (p.kind === "pop") tf = `scale(${0.3 + 0.7 * k})`;
+      else if (p.kind === "flip") tf = `perspective(80vmin) rotateX(${(1 - e) * 70}deg) translateY(${(1 - e) * 6}vmin)`;
+      else if (p.kind === "tilt") tf = `perspective(120vmin) rotateY(${(1 - e) * -25 + Math.sin(local * 0.6) * 3}deg) rotateX(${Math.cos(local * 0.5) * 2}deg) scale(${0.85 + 0.15 * e})`;
+      else tf = `translateY(${(1 - k) * 4}vmin)`;
+      p.el.style.opacity = (Math.min(1, q * 1.8) * ex).toFixed(3);
+      p.el.style.transform = tf;
+    });
+    if (S.emoji) S.emoji.style.transform += ` translateY(${Math.sin(t * 2) * 1.2}vmin) rotate(${wobble(t, 2, 1.2) * 6}deg)`;
+    if (S.media) S.media.firstChild.style.transform = `scale(${1 + (local / dur) * 0.1}) translateX(${(local / dur - 0.5) * 3}%)`;
+    S.vizzes.forEach((v) => v.frame(local, dur));
+    // chip berlabel (bedah kalimat, istilah)
+    S.chips.forEach(({ el, c, i, n }) => {
+      const q = clamp((local - 0.3 - i * 0.08) / 0.45), k = ease.outBack(q);
+      el.style.opacity = Math.min(1, q * 1.6) * ex; el.style.transform = `translateY(${(1 - k) * 5}vmin) scale(${0.8 + 0.2 * k})`;
+      const la = d.labelAt ?? 1.2, lq = clamp((local - la - i * Math.max(0.3, (dur - la - 1) / n)) / 0.4), w = el.querySelector(".w"), r = el.querySelector(".r");
+      if (r) { r.style.opacity = lq; r.style.transform = `translateY(${(1 - ease.outBack(lq)) * -3}vmin) scale(${0.6 + 0.4 * ease.outBack(lq)})`; }
+      if (lq > 0.3) { w.style.borderColor = c; w.style.color = c; } else { w.style.borderColor = ""; w.style.color = ""; }
+    });
+    // CTA: tangan mengetuk tombol
+    if (S.cta) {
+      const hand = S.cta.querySelector(".hand"), tap = local - 1.6, press = tap > 0 && tap < 0.25;
+      hand.style.transform = `translate(${(1 - ease.outCubic(clamp((local - 0.9) / 0.6))) * 20}vmin,${(1 - ease.outCubic(clamp((local - 0.9) / 0.6))) * 14}vmin) scale(${press ? 0.85 : 1})`;
+      hand.style.opacity = clamp((local - 0.9) / 0.3);
+      if (tap > 0) { S.cta.style.transform += ` scale(${press ? 0.92 : 1})`; S.cta.style.filter = tap > 0.12 ? "saturate(1.4) brightness(1.08)" : ""; }
+    }
+    // foto latar: ramp zoom (cepat lalu pelan) + grade
+    if (S.photo) {
+      const z = 1.22 - 0.12 * ease.outExpo(clamp(local / 0.8)) + 0.04 * (local / dur);
+      S.photo.style.transform = `scale(${z.toFixed(4)}) translateX(${((local / dur - 0.5) * (d.pan ?? 2)).toFixed(3)}%)`;
+      S.photo.style.filter = `contrast(1.1) saturate(1.12) blur(${(Math.max(0, 1 - local / 0.25) * 6).toFixed(1)}px)`;
+    }
+    // poster: baris teks menghentak masuk (skala + blur + RGB split), keluar cepat
+    S.lines.forEach(({ el, i, delay }) => {
+      const q = clamp((local - delay) / 0.38), k = ease.outExpo(q), out = clamp((dur - local) / 0.25);
+      const split = (1 - k) * 0.12 + (Math.sin(local * 40 + i) > 0.985 ? 0.03 : 0);
+      el.style.opacity = (Math.min(1, q * 3) * out).toFixed(3);
+      el.style.transform = `translateX(${((1 - k) * (i % 2 ? 1 : -1) * 6).toFixed(2)}vmin) scale(${(1.45 - 0.45 * k).toFixed(3)})`;
+      el.style.filter = q < 1 ? `blur(${((1 - k) * 1.2).toFixed(2)}vmin)` : "";
+      el.style.textShadow = `${split}em 0 rgba(255,0,60,.8),${-split}em 0 rgba(0,220,255,.8),0 .6vmin 2.4vmin rgba(0,0,0,.45)`;
+    });
+    // aberasi kromatik di awal scene (data.rgb) + cairan
+    const rgbAmt = d.rgb ? (typeof d.rgb === "number" ? d.rgb : 1) * (Math.max(0, 1 - local / 0.6) + 0.12) : 0;
+    world.style.filter = rgbAmt > 0.01 ? `drop-shadow(${(rgbAmt * 0.9).toFixed(2)}vmin 0 0 rgba(255,0,50,.6)) drop-shadow(${(-rgbAmt * 0.9).toFixed(2)}vmin 0 0 rgba(0,230,255,.6))` : "";
+    if (liquid) liquid.frame(t, d.liquid ? ease.inOutQuad(clamp(local / 0.6)) * ease.inOutQuad(clamp((dur - local) / 0.4)) : 0);
+    confetti.frame(local, { at: 1.75, x: 0.5, y: 0.45, active: S.L === "outro" || !!d.confetti });
+    // karakter: masuk (pop/slide), pose, ekspresi, lip-sync
+    S.chars.forEach((c, i) => {
+      const inst = getChar(c.id);
+      inst.frame(t, { action: c.action, expression: c.expression, talk: c.talk, prev: c.prev, local, facing: c.facing, lookX: c.lookX });
+      const q = c.enter ? clamp((local - 0.05 - i * 0.15) / 0.7) : 1, k = ease.outBack(q);
+      const dir = (S.L === "talk" ? (i === 0 ? -1 : 1) : (d.side === "right" ? 1 : -1));
+      c.wrap.style.transform = `translateX(${(1 - ease.outExpo(q)) * dir * 30}vmin) scale(${0.9 + 0.1 * k})`;
+      c.wrap.style.opacity = Math.min(1, q * 2);
+    });
+    if (S.bubble) {
+      const q = clamp((local - 0.3) / 0.45), k = ease.outBack(q);
+      S.bubble.style.transform = `scale(${0.5 + 0.5 * k})`; S.bubble.style.opacity = Math.min(1, q * 2) * ex;
+      S.bubble.style.transformOrigin = S.bubble.classList.contains("from-right") ? "100% 100%" : "0 100%";
+    }
+    tr.frame(ctx);
+  },
+};
+</script>
+</body>
+</html>

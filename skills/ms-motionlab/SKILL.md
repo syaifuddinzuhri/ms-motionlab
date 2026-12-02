@@ -73,13 +73,15 @@ Ikuti `references/sinematik.md` (standar default, user nggak perlu memintanya) d
    | Template | Pakai untuk |
    |---|---|
    | `cinematic-2d` | **Default untuk cerita**: horor, mitos, misteri, drama, sejarah, dokumenter, kisah nyata, motivasi. Lokasi berlapis parallax (desa, sawah, hutan, bambu, kota, gunung, laut, jalan, ruangan), tokoh, sosok gaib, atau gambar AI sendiri |
-   | `motion-2d` | Explainer, listicle, kuis, angka/statistik, tips |
+   | `modern-2d` | **Default untuk edukasi/explainer/data**: motion graphic modern (background bergerak, transisi grafis, kartu kaca, chart animatif, timeline, checklist), karakter 2D ber-rig dengan ekspresi & lip-sync, dialog dua tokoh. `"preset": "hype"` → promo/event/olahraga/trailer (tipografi poster, flare, RGB split, kertas koran, cairan 3D, foto/footage sendiri) |
+   | `motion-2d` | Explainer sederhana/klasik (judul, poin, angka, gambar) |
    | `lowpoly-3d` | Animasi 3D berkarakter, serial dunia kecil |
 3. Isi `video.json`:
    - `format` sesuai brief, `voice`/`rate`/`pitch` sesuai genre (horor lambat dan berat, Shorts cepat)
    - **`mood`** sesuai genre (`horor`, `misteri`, `malam`, `hujan`, `epik`, `hangat`, `dokumenter`, `sains`, `ceria`)
    - **`ambience`** + **`autoSfx: true`** supaya video tidak pernah sunyi
    - Satu scene = satu kalimat/ide. Tiap scene: lokasi/waktu, `shot` (wide/medium/close), `move`, `transition`, `text` (kata kunci 2–5 kata, bukan salinan narasi)
+   - `modern-2d`: isi `palette`, `background`, `cast` (karakter), dan `data.layout` per scene (lihat `references/render-engine.md` bagian "Template modern-2d"). Ganti layout tiap scene (hero → viz → talk → cards → outro) supaya visual tidak monoton
 4. Ubah `scene.html` hanya kalau butuh lokasi/objek baru. Template sudah membawa kamera bergerak, kedalaman, efek film, dan teks kinetik.
 5. **Cek still** di 5–8 titik → lihat gambarnya → perbaiki (terlalu gelap, tokoh tertutup caption, teks bertabrakan, komposisi kosong). Ulangi sampai rapi.
 6. Render `--preview`, cek beberapa frame dan level audio, lalu render final. Kirim `.mp4` + `.srt` ke user, plus judul/deskripsi/tag (Langkah 6).
