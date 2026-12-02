@@ -1,19 +1,45 @@
 {
   "name": "ms-motionlab",
-  "version": "0.6.0",
-  "description": "MS MotionLab: studio video AI untuk YouTube, Shorts, TikTok, Reels. Render MP4 sinematik langsung (cerita 2.5D, animasi 3D low-poly, motion graphic modern (karakter 2D ber-lip-sync, chart animatif, transisi grafis, gaya hype) + kamera bergerak, efek film, teks kinetik, narasi TTS, caption, ambience & SFX) atau paket produksi (naskah, storyboard, prompt AI, judul, thumbnail)",
+  "version": "0.7.0",
+  "description": "MS MotionLab: studio video AI untuk YouTube, Shorts, TikTok, Reels. Render MP4 sinematik langsung (cerita 2.5D, animasi 3D low-poly, motion graphic modern (karakter 2D ber-lip-sync, chart animatif, transisi grafis, gaya hype) + kamera bergerak, efek film, teks kinetik, narasi TTS, caption, ambience & SFX) atau paket produksi (naskah, storyboard, prompt AI, judul, thumbnail), plus skill video open-source gratis: motion design Remotion, video peluncuran produk, promo dari screenshot, motion craft, dan menonton/menganalisis video",
   "author": {
     "name": "syaifuddinzuhri"
   },
   "repository": "https://github.com/syaifuddinzuhri/ms-motionlab",
   "keywords": [
-    "video",
-    "youtube",
-    "shorts",
-    "tiktok",
     "animation",
+    "edukasi",
+    "motion-graphics",
+    "remotion",
+    "shorts",
     "threejs",
+    "tiktok",
     "tts",
-    "edukasi"
-  ]
+    "video",
+    "video-analysis",
+    "youtube"
+  ],
+  "skills": [
+    "./vendor/ms-motionlab-remotion-mg/remotion-motion-graphics/",
+    "./vendor/ms-motionlab-launch/",
+    "./vendor/ms-motionlab-shotcraft/",
+    "./vendor/ms-motionlab-motion-craft/",
+    "./vendor/ms-motionlab-watch/skills/",
+    "./vendor/ms-motionlab-vision/skills/"
+  ],
+  "commands": [
+    "./vendor/ms-motionlab-vision/commands/"
+  ],
+  "agents": [
+    "./vendor/ms-motionlab-vision/agents/frame-describer.md"
+  ],
+  "mcpServers": {
+    "claude-video-vision": {
+      "command": "npx",
+      "args": [
+        "-y",
+        "claude-video-vision@latest"
+      ]
+    }
+  }
 }

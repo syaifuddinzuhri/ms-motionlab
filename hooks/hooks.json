@@ -1,10 +1,19 @@
 {
-  "description": "Siapkan engine render MS MotionLab otomatis (termasuk setelah plugin di-update)",
+  "description": "Siapkan engine render MS MotionLab otomatis + cek kesiapan /watch",
   "hooks": {
     "SessionStart": [
       {
         "hooks": [
-          { "type": "command", "command": "bash \"${CLAUDE_PLUGIN_ROOT}/scripts/ensure-engine.sh\"", "timeout": 10 }
+          {
+            "type": "command",
+            "command": "bash \"${CLAUDE_PLUGIN_ROOT}/scripts/ensure-engine.sh\"",
+            "timeout": 10
+          },
+          {
+            "type": "command",
+            "command": "CLAUDE_PLUGIN_ROOT=\"${CLAUDE_PLUGIN_ROOT}/vendor/ms-motionlab-watch\" bash \"${CLAUDE_PLUGIN_ROOT}/vendor/ms-motionlab-watch/hooks/scripts/check-setup.sh\"",
+            "timeout": 5
+          }
         ]
       }
     ]

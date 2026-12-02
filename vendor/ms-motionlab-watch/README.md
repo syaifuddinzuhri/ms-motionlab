@@ -1,4 +1,4 @@
-> **Paket MS MotionLab:** pasang dengan `/plugin install ms-motionlab-watch --marketplace syaifuddinzuhri/ms-motionlab`. Asal & lisensi: lihat [UPSTREAM.md](UPSTREAM.md).
+> **Bagian dari MS MotionLab:** sudah ikut terpasang lewat `/plugin install ms-motionlab@ms-motionlab`. Asal & lisensi: lihat [UPSTREAM.md](UPSTREAM.md).
 
 # /watch
 

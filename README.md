@@ -63,25 +63,22 @@ skills/ms-motionlab/
                            objek 3D (data.three), footage/talking head + overlay neon;
                            video.hype.json = gaya promo/event (poster, flare, RGB split, cairan 3D)
     motion-2d/             contoh explainer edukasi klasik (judul, poin, angka, gambar)
-plugins/                   paket skill video open-source (lihat bawah)
+vendor/                    skill video open-source yang ikut terpasang (lihat bawah)
 ```
 
-## Paket tambahan (opsional)
-Marketplace ini juga memuat skill video open-source pilihan yang **gratis dan tanpa API key**, masing-masing sebagai plugin terpisah supaya konteks Claude tetap ringan. Pasang yang dibutuhkan saja:
-```
-/plugin install ms-motionlab-remotion-mg@ms-motionlab
-```
+## Skill tambahan (ikut terpasang)
+Satu `/plugin install ms-motionlab@ms-motionlab` sudah memasang semua skill di bawah, dan satu `/plugin marketplace update ms-motionlab` meng-update semuanya. Semua open-source, **gratis, dan tanpa API key wajib**.
 
-| Plugin | Isi | Sumber (lisensi) | Butuh |
+| Skill / command | Isi | Sumber (lisensi) | Butuh |
 |---|---|---|---|
-| `ms-motionlab-remotion-mg` | Aturan motion design Remotion + loop cek frame | [haidrrrry/claude-remotion-skill](https://github.com/haidrrrry/claude-remotion-skill) (MIT) | Node, ffmpeg |
-| `ms-motionlab-launch` | Video peluncuran produk 15–30 dtk | [EveryInc/product-launch-video](https://github.com/EveryInc/product-launch-video) (MIT) | Node |
-| `ms-motionlab-shotcraft` | Promo produk sinematik dari screenshot | [Vincentwei1021/video-shotcraft](https://github.com/Vincentwei1021/video-shotcraft) (Apache-2.0) | Node |
-| `ms-motionlab-motion-craft` | Remotion + FFmpeg + Whisper untuk footage | [vibegameengine/video-motion-craft](https://github.com/vibegameengine/video-motion-craft) (MIT) | Node, ffmpeg |
-| `ms-motionlab-watch` | Tonton video: frame + transkrip | [bradautomates/claude-video](https://github.com/bradautomates/claude-video) (MIT) | yt-dlp, ffmpeg (transkrip: caption bawaan / WhisperX lokal) |
-| `ms-motionlab-vision` | Persepsi video via MCP server | [jordanrendric/claude-video-vision](https://github.com/jordanrendric/claude-video-vision) (MIT) | ffmpeg, whisper lokal; MCP `npx claude-video-vision@latest` |
+| `remotion-motion-graphics` | Aturan motion design Remotion + loop cek frame | [haidrrrry/claude-remotion-skill](https://github.com/haidrrrry/claude-remotion-skill) (MIT) | Node, ffmpeg |
+| `product-launch-video` | Video peluncuran produk 15–30 dtk | [EveryInc/product-launch-video](https://github.com/EveryInc/product-launch-video) (MIT) | Node |
+| `video-shotcraft` | Promo produk sinematik dari screenshot | [Vincentwei1021/video-shotcraft](https://github.com/Vincentwei1021/video-shotcraft) (Apache-2.0) | Node |
+| `video-motion-craft` | Remotion + FFmpeg + Whisper untuk footage | [vibegameengine/video-motion-craft](https://github.com/vibegameengine/video-motion-craft) (MIT) | Node, ffmpeg |
+| `watch` | Tonton video: frame + transkrip | [bradautomates/claude-video](https://github.com/bradautomates/claude-video) (MIT) | yt-dlp, ffmpeg (transkrip: caption bawaan / WhisperX lokal) |
+| `video-perception`, `/watch-video`, `/setup-video-vision` | Persepsi video via MCP server | [jordanrendric/claude-video-vision](https://github.com/jordanrendric/claude-video-vision) (MIT) | ffmpeg, whisper lokal; MCP `npx claude-video-vision@latest` |
 
-Tiap paket membawa `LICENSE` aslinya dan `UPSTREAM.md` (asal + perubahan). Hasil kerja (proyek, output) selalu ditulis di folder kerja kamu, bukan di folder plugin.
+Kodenya ada di `vendor/<paket>/`, masing-masing dengan `LICENSE` asli dan `UPSTREAM.md` (asal + perubahan). Hasil kerja (proyek, output) selalu ditulis di folder kerja kamu, bukan di folder plugin.
 
 Mode cloud opsional (Gemini/OpenAI/Groq di watch & vision, upload sosmed di shotcraft) tetap ada tapi tidak wajib.
 
