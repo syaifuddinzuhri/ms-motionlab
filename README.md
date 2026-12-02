@@ -59,7 +59,7 @@ skills/ms-motionlab/
   templates/
     cinematic-2d/          cerita sinematik berlapis (contoh: Shorts horor Sandekala)
     cartoon-story/         kartun bertokoh + dialog: tokoh gambar (pose + wajah) yang bicara, berkedip, ganti ekspresi;
-                           --prompt-pack menyusun prompt Gemini untuk gambarnya, --check-assets mengecek kelengkapan;
+                           --prompt-pack menyusun prompt Gemini untuk gambarnya, --check-assets mengecek kelengkapan, impor memproses hasil download Gemini;
                            data.phone = layar chat HP (pesan masuk/keluar tersinkron dialog)
     lowpoly-3d/            contoh animasi serial 3D (karakter, desa, kamera)
     modern-2d/             motion graphic modern: karakter, dialog, chart, timeline, kartu kaca,

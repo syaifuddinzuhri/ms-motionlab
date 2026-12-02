@@ -46,7 +46,7 @@ Tulis arahan audio di kalimat terpisah: `Audio: distant thunder, crickets, soft 
 ## Tokoh puppet (template `cartoon-story`)
 Tujuannya satu set gambar tokoh yang konsisten untuk digerakkan engine.
 
-**Jalur cepat (Gemini, gratis):** isi `style`, `cast.<id>.desc` (bahasa Inggris), dan `backgrounds` di video.json, lalu `render.mjs <proyek> --prompt-pack`. Hasilnya `prompts-gambar.md` berisi prompt urut + nama file + checklist. Saat menulis `desc`, sebut umur, etnis, rambut, warna & jenis baju, alas kaki, satu ciri khas; jangan pakai nama tokoh atau kostum milik orang lain. Aturan konsistensi Gemini: satu chat per tokoh untuk semua pose, chat baru untuk wajah dari `wajah-acuan.png` (`render.mjs crop-wajah <proyek> <tokoh>`), selalu minta "keep everything else identical", dan ulangi kalau wajah/baju berubah.
+**Jalur cepat (Gemini, gratis):** isi `style`, `cast.<id>.desc` (bahasa Inggris), dan `backgrounds` di video.json, lalu `render.mjs <proyek> --prompt-pack`. Hasilnya `prompts-gambar.md` berisi prompt urut + nama file + checklist. Saat menulis `desc`, sebut umur, etnis, rambut, warna & jenis baju, alas kaki, satu ciri khas; jangan pakai nama tokoh atau kostum milik orang lain. Hasil download tidak perlu diedit: `render.mjs impor <proyek> <folder-download> --tokoh <id> --ya` menghapus latar hijau, menyamakan kanvas, mendeteksi kepala, dan menyimpan dengan nama yang benar. Aturan konsistensi Gemini: satu chat per tokoh untuk semua pose, chat baru untuk wajah dari `wajah-acuan.png` (`render.mjs crop-wajah <proyek> <tokoh>`), selalu minta "keep everything else identical", dan ulangi kalau wajah/baju berubah.
 
 Langkah manual (tool lain):
 1. **Character sheet**: satu gambar badan penuh tampak depan, latar putih polos.

@@ -48,9 +48,10 @@ const EXPR_EN = {
 };
 const GRADE_EN = {
   netral: "soft daylight", hangat: "warm late-afternoon sunlight", ceria: "bright cheerful daylight",
-  sore: "golden dusk light, orange sky", malam: "at night, dim street lamps", horor: "at night, dark, thick fog, eerie and quiet",
+  sore: "golden dusk light, orange sky", malam: "at night, dim warm lamp light", horor: "at night, dark, thick fog, eerie and quiet",
   flashback: "soft hazy light", sedih: "overcast, muted colors",
 };
+const GREEN = "solid flat chroma-key green background (#00FF00), no gradient, no shadow";
 const DEFAULT_STYLE = "Semi-realistic anime illustration, clean bold line art, soft painted shading, vibrant but natural colors";
 
 const ids = (list) => (list || []).map((c) => (typeof c === "string" ? c : c && c.id)).filter(Boolean);
@@ -140,12 +141,15 @@ export function writePromptPack(projectDir, cfg, outFile) {
   L.push(`# Paket Prompt Gambar: ${cfg.title || path.basename(projectDir)}`, "");
   L.push(`Dibuat otomatis oleh \`render.mjs --prompt-pack\`. Jalankan ulang setelah menambah gambar untuk memperbarui centang. Progres: **${done}/${list.length}** file ada.`, "");
   L.push("## Cara pakai (aplikasi Gemini, gratis)", "");
-  L.push("1. Kerjakan **per tokoh dalam satu chat** dan urut dari atas. Gemini paling konsisten kalau mengedit gambar yang baru saja ia buat.");
-  L.push("2. Download hasil, **hapus latar** (remove.bg, Canva, atau Preview → Instant Alpha) jadi PNG transparan, lalu simpan dengan nama di kolom *Simpan sebagai*.");
-  L.push("3. Kalau wajah/baju berubah, jangan lanjut. Ulangi prompt yang sama dengan tambahan: *\"Keep the character exactly identical to the previous image.\"*");
-  L.push(`4. Wajah: setelah \`pose-diam.png\` jadi, jalankan \`node <engine>/render.mjs crop-wajah <proyek> <tokoh>\` (lihat bagian tokoh), lalu buka **chat baru**, upload \`wajah-acuan.png\`, dan kirim prompt wajah satu per satu.`);
-  L.push("5. Cek kelengkapan kapan saja: `node <engine>/render.mjs <proyek> --check-assets`.", "");
-  L.push("Catatan: Gemini tidak membuat PNG transparan, dan kadang memberi watermark kecil di pojok. Pada tokoh, watermark ikut hilang saat latar dihapus; pada latar biasanya tertutup tokoh dan filter. Desain tokoh harus orisinal.", "");
+  L.push("1. Kerjakan **per tokoh dalam satu chat**, urut dari atas: `pose-diam` dulu, lalu pose lain di chat yang sama. Gemini paling konsisten kalau mengedit gambar yang baru saja ia buat.");
+  L.push("2. **Download** tiap hasil ke satu folder (misalnya `~/Downloads/gemini`). Nama file bebas, tidak perlu hapus latar. Tokoh sengaja dibuat di **latar hijau** (seperti green screen) supaya latarnya bisa dihapus bersih, termasuk sela lengan. Kalau Gemini memberi latar putih, tetap bisa diimpor, tapi sela tertutup bisa tersisa putih.");
+  L.push("3. Proses otomatis (hapus latar, buang watermark, samakan kanvas, deteksi kepala, simpan dengan nama yang benar):");
+  L.push("   `node <engine>/render.mjs impor <proyek> <folder-download> --tokoh <id>` (latar: `--latar`). Lihat rencananya, lalu ulangi dengan `--ya`.");
+  L.push("   File yang urutannya beda: ganti namanya dengan id prompt (`bima-4.png`, `L2.jpg`) supaya langsung cocok.");
+  L.push("4. Setelah `pose-diam` diimpor, `wajah-acuan.png` otomatis jadi. Buka **chat baru**, upload file itu, dan kirim prompt wajah satu per satu, lalu download dan impor seperti langkah 3.");
+  L.push("5. Kalau wajah/baju berubah dari gambar sebelumnya, ulangi prompt dengan tambahan: *\"Keep the character exactly identical to the previous image.\"*");
+  L.push("6. Cek kelengkapan kapan saja: `node <engine>/render.mjs <proyek> --check-assets`.", "");
+  L.push("Catatan: Gemini kadang memberi watermark kecil di pojok. Pada tokoh, impor membuangnya otomatis; pada latar biasanya terpotong tepi atau tertutup tokoh. Desain tokoh harus orisinal.", "");
   L.push(`**Gaya visual (sama untuk semua gambar):** ${style}`, "");
 
   for (const [id, t] of Object.entries(tokoh)) {
@@ -159,13 +163,13 @@ export function writePromptPack(projectDir, cfg, outFile) {
     acts.forEach((a, i) => {
       const pose = POSE_EN[a] || `[pose "${a}" dalam bahasa Inggris]`;
       const p = i === 0
-        ? `Character design of ${desc}. ${style}. Full body, front view, ${pose}, the whole body visible from head to feet with empty space around it, plain pure white background, no text, no shadow. Portrait 2:3 image.`
-        : `Same character, same outfit, same proportions, same camera distance and framing, head in the same position and size as the previous image. Change only the pose: ${pose}. Plain pure white background.`;
+        ? `Character design of ${desc}. ${style}. Full body, front view, ${pose}, the whole body visible from head to feet with empty space around it, ${GREEN}, no text. Portrait 2:3 image.`
+        : `Same character, same outfit, same proportions, same camera distance and framing, head in the same position and size as the previous image. Change only the pose: ${pose}. Keep the ${GREEN}.`;
       L.push(`| ${id}-${i + 1} | ${p} | \`${f}/pose-${a}.png\` | ${box(`${f}/pose-${a}.png`)} |`);
     });
-    L.push("", `Semua pose harus satu ukuran kanvas (resize ke ukuran \`pose-diam.png\` kalau beda). Kalau kepala di pose tertentu bergeser, atur \`cast.${id}.faceAt\` di video.json.`, "");
+    L.push("", `Impor otomatis menyamakan kanvas semua pose dengan \`pose-diam\`. Kalau kepala di pose tertentu bergeser, atur \`cast.${id}.faceAt\` di video.json.`, "");
     L.push("### B. Wajah (chat baru, upload `wajah-acuan.png`)", "");
-    L.push(`Buat bahannya dulu: \`node <engine>/render.mjs crop-wajah ${path.basename(projectDir)} ${id}\` → \`${f}/wajah-acuan.png\` (kepala dipotong persegi dari pose-diam, posisinya pas dengan tempelan engine).`, "");
+    L.push(`\`${f}/wajah-acuan.png\` dibuat otomatis saat \`pose-diam\` diimpor (kepala dipotong persegi, posisinya pas dengan tempelan engine). Tanpa impor: \`node <engine>/render.mjs crop-wajah ${path.basename(projectDir)} ${id}\`.`, "");
     L.push("| # | Prompt | Simpan sebagai | Status |", "|---|---|---|---|");
     let n = 0;
     const exprs = [...t.exprs.keys()].sort((a, b) => (a === "netral" ? -1 : b === "netral" ? 1 : 0));
@@ -178,12 +182,12 @@ export function writePromptPack(projectDir, cfg, outFile) {
         else {
           const mouth = st === "buka" ? "mouth open as if talking mid-word" : "mouth closed";
           const eyes = st === "kedip" ? "eyes fully closed (blinking)" : "eyes open";
-          p = `Edit only the face of this character: ${e === "netral" ? "keep the neutral expression" : `change it to ${ex}`}, ${mouth}, ${eyes}. Keep the hair, head shape, head size, position, framing, colors and art style exactly identical. Plain pure white background.`;
+          p = `Edit only the face of this character: ${e === "netral" ? "keep the neutral expression" : `change it to ${ex}`}, ${mouth}, ${eyes}. Keep the hair, head shape, head size, position, framing, colors and art style exactly identical. ${GREEN}.`;
         }
         L.push(`| ${id}-W${++n} | ${p} | \`${file}\` | ${box(file)} |`);
       }
     }
-    L.push("", "Hapus latar putih di semua file wajah juga. Minimal: `wajah-netral-tutup`, `wajah-netral-buka`, `wajah-netral-kedip`; ekspresi lain menyusul.", "");
+    L.push("", "Minimal: `wajah-netral-tutup`, `wajah-netral-buka`, `wajah-netral-kedip`; ekspresi lain menyusul.", "");
   }
 
   const bgs = list.filter((a) => a.kind === "latar");
@@ -207,20 +211,4 @@ export function writePromptPack(projectDir, cfg, outFile) {
   }
   fs.writeFileSync(outFile, L.join("\n"));
   return { file: outFile, total: list.length, done };
-}
-
-// ---------- potong kepala dari pose-diam → wajah-acuan.png ----------
-export function cropFace(projectDir, cfg, id, ffmpegPath) {
-  const conf = (cfg.cast || {})[id];
-  if (!conf && !fs.existsSync(path.join(projectDir, `tokoh/${id}`))) throw new Error(`tokoh "${id}" tidak ada di cast video.json`);
-  const f = (conf || {}).folder || `tokoh/${id}`;
-  const src = path.join(projectDir, f, "pose-diam.png"), dst = path.join(projectDir, f, "wajah-acuan.png");
-  if (!fs.existsSync(src)) throw new Error(`${path.join(f, "pose-diam.png")} belum ada`);
-  const fa = { x: 0.5, y: 0.2, w: 0.6, ...((conf || {}).face || {}) };
-  // sama persis dengan cara scene.html menempel wajah: persegi selebar w×lebar pose, berpusat di (x, y)
-  // pad atas/bawah iw/2 (transparan) supaya kepala yang mepet tepi tidak terpotong; di filter crop, ih = tinggi asli + iw
-  const vf = `format=rgba,pad=iw:ih+iw:0:iw/2:color=0x00000000,crop=iw*${fa.w}:iw*${fa.w}:iw*${fa.x}-iw*${fa.w}/2:(ih-iw)*${fa.y}+iw/2-iw*${fa.w}/2`;
-  const r = spawnSync(ffmpegPath, ["-hide_banner", "-loglevel", "error", "-y", "-i", src, "-vf", vf, "-frames:v", "1", dst], { encoding: "utf8" });
-  if (r.status !== 0) throw new Error(r.stderr);
-  return dst;
 }

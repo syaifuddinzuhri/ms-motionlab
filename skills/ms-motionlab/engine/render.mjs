@@ -7,6 +7,7 @@
 //   node render.mjs <folder-proyek> --check-assets   cek gambar/audio yang belum ada
 //   node render.mjs <folder-proyek> --prompt-pack    tulis prompts-gambar.md (prompt Gemini → nama file)
 //   node render.mjs crop-wajah <folder-proyek> <tokoh>   potong kepala pose-diam → wajah-acuan.png
+//   node render.mjs impor <folder-proyek> <folder-download> [--tokoh id|--latar|--mulai id] [--ya]   proses hasil download Gemini
 //
 // Folder proyek berisi video.json + scene.html (+ aset). Lihat README.md.
 
@@ -17,7 +18,8 @@ import crypto from "node:crypto";
 import { spawn, spawnSync } from "node:child_process";
 import { fileURLToPath } from "node:url";
 import ffmpegPath from "ffmpeg-static";
-import { checkAssets, writePromptPack, cropFace } from "./assets.mjs";
+import { checkAssets, writePromptPack } from "./assets.mjs";
+import { importImages, makeFaceRef } from "./impor.mjs";
 
 const ENGINE_DIR = path.dirname(fileURLToPath(import.meta.url));
 
@@ -251,7 +253,15 @@ async function main() {
     const dir = path.resolve(args._[1] || "."), id = args._[2];
     if (!id) die("Pakai: node render.mjs crop-wajah <folder-proyek> <id-tokoh>");
     const c = JSON.parse(fs.readFileSync(path.join(dir, "video.json"), "utf8"));
-    try { log("wajah acuan →", cropFace(dir, c, id, ffmpegPath)); } catch (e) { die(e.message); }
+    const conf = (c.cast || {})[id] || {}, folder = conf.folder || `tokoh/${id}`;
+    try { makeFaceRef(dir, folder, { x: 0.5, y: 0.2, w: 0.6, ...(conf.face || {}) }); log("wajah acuan →", path.join(dir, folder, "wajah-acuan.png")); } catch (e) { die(e.message); }
+    return;
+  }
+  if (args._[0] === "impor") {
+    const dir = path.resolve(args._[1] || "."), src = args._[2];
+    if (!src) die("Pakai: node render.mjs impor <folder-proyek> <folder-download> [--tokoh <id> | --latar | --mulai <id-prompt>] [--ya]");
+    const c = JSON.parse(fs.readFileSync(path.join(dir, "video.json"), "utf8"));
+    try { importImages(dir, c, path.resolve(src), { tokoh: args.tokoh, latar: !!args.latar, mulai: args.mulai, ya: !!args.ya, lubang: !!args.lubang }, ffmpegPath); } catch (e) { die(e.message); }
     return;
   }
   if (!args._[0]) die("Pakai: node render.mjs <folder-proyek> [--out file.mp4] [--preview] [--still detik]");

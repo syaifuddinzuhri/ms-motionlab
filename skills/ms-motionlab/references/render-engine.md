@@ -242,10 +242,16 @@ Engine tidak memanggil AI gambar; ia menyusun prompt yang tinggal ditempel ke ap
 "cast": { "raka": { "desc": "a 14-year-old Indonesian boy, messy black hair, black t-shirt, blue shorts, sandals", … } },
 "backgrounds": { "latar/teras.jpg": "Front porch of a small house in an Indonesian housing complex, …" }
 ```
-1. `node <engine>/render.mjs <proyek> --prompt-pack` → `prompts-gambar.md`: per tokoh (pose dulu, satu chat), lalu wajah (chat baru), lalu latar. Daftarnya diambil dari pose/ekspresi/latar yang benar-benar dipakai di `scenes`, warna/jam latar dari `grade`, rasio dari `format`. Centang ✅/⬜ menandai file yang sudah ada; jalankan ulang untuk memperbarui.
-2. Simpan `pose-diam.png` (latar dihapus), lalu `node <engine>/render.mjs crop-wajah <proyek> <tokoh>` → `wajah-acuan.png`: kepala dipotong persegi tepat di titik tempel wajah (`cast.face`), jadi hasil edit wajah langsung pas. Upload file ini ke chat baru untuk prompt wajah.
+1. `node <engine>/render.mjs <proyek> --prompt-pack` → `prompts-gambar.md`: per tokoh (pose dulu, satu chat), lalu wajah (chat baru), lalu latar. Daftarnya diambil dari pose/ekspresi/latar yang benar-benar dipakai di `scenes`, warna/jam latar dari `grade`, rasio dari `format`. Tokoh diminta di **latar hijau chroma key** supaya bisa dihapus bersih. Centang ✅/⬜ menandai file yang sudah ada; jalankan ulang untuk memperbarui.
+2. Generate di aplikasi Gemini, download semua ke satu folder (nama bebas), lalu impor:
+   `node <engine>/render.mjs impor <proyek> <folder-download> --tokoh <id>` (latar: `--latar`, atau `--mulai <id-prompt>`). Tanpa `--ya` hanya menampilkan rencana pencocokan; dengan `--ya` diproses. File bernama id prompt (`bima-4.png`, `L2.jpg`) langsung cocok; sisanya urut waktu download mengisi baris kosong. Sumber dipindah ke `<folder>/_terpakai/`.
+   - pose: latar hijau/putih dihapus (hijau = kunci global, sela lengan ikut hilang; putih = flood-fill dari tepi, `--lubang` untuk sela tertutup), watermark & bintik dibuang, semburat hijau dinetralkan, kanvas semua pose = kanvas `pose-diam` (lebar penuh sumber, tinggi dipangkas pas kaki).
+   - `pose-diam`: kepala dideteksi → `cast.face` ditulis ke video.json dan `../cast.json`, lalu `wajah-acuan.png` + `wajah-netral-tutup.png` dibuat otomatis (bagian bawah leher dibuang supaya tidak menimpa badan pose lain).
+   - wajah: latar dihapus, diselaraskan ke `wajah-acuan` (lebar kepala + puncak rambut), ukuran sama, leher dipotong.
+   - latar: dipotong pas 1920×1080 (1080×1920 untuk format portrait), JPG.
+   Tanpa impor: `node <engine>/render.mjs crop-wajah <proyek> <tokoh>` membuat `wajah-acuan.png` dari `pose-diam.png` yang sudah transparan.
 3. `node <engine>/render.mjs <proyek> --check-assets` sebelum render: WAJIB (latar, `pose-diam`, `wajah-netral-tutup`) dan OPSIONAL (ada fallback) beserta scene pemakainya.
-Yang tetap manual: generate & download di Gemini, hapus latar putih tokoh (remove.bg/Canva/Preview), samakan ukuran kanvas pose.
+Yang tetap manual: copy-paste prompt ke Gemini dan download hasilnya.
 
 ## Template cinematic-2d (data per scene)
 ```jsonc
