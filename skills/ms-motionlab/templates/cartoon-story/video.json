@@ -11,10 +11,17 @@
   "lineGap": 0.3,
   "bgStyle": "ilustrasi",
   "charHeight": 0.66,
+  "style": "Semi-realistic anime illustration, clean bold line art, soft painted shading, vibrant but natural colors",
+  "backgrounds": {
+    "latar/teras.jpg": "Front porch of a small modest house in an Indonesian housing complex, tiled floor, potted plants, a wooden bench",
+    "latar/gang.jpg": "Narrow alley between old houses in an Indonesian village, cracked walls, a single flickering street lamp, puddles"
+  },
   "captions": { "bottom": 0.05, "maxWords": 7, "size": 0.034 },
   "cast": {
-    "raka": { "folder": "tokoh/raka", "voice": "id-ID-ArdiNeural", "pitch": "+12Hz", "rate": "+8%", "name": "Raka", "color": "#8fb4ff" },
-    "sari": { "folder": "tokoh/sari", "scale": 0.78, "voice": "id-ID-GadisNeural", "pitch": "+28Hz", "rate": "+6%", "name": "Sari", "color": "#ff9ec4" }
+    "raka": { "folder": "tokoh/raka", "voice": "id-ID-ArdiNeural", "pitch": "+12Hz", "rate": "+8%", "name": "Raka", "color": "#8fb4ff",
+      "desc": "a 14-year-old Indonesian boy, messy spiky black hair, tan skin, black t-shirt, blue shorts, sandals, playful grin" },
+    "sari": { "folder": "tokoh/sari", "scale": 0.78, "voice": "id-ID-GadisNeural", "pitch": "+28Hz", "rate": "+6%", "name": "Sari", "color": "#ff9ec4",
+      "desc": "a 7-year-old Indonesian girl, black hair in two pigtails with pink ties, tan skin, pink t-shirt, short skirt, round cheeks" }
   },
   "scenes": [
     { "id": "buka", "data": { "bg": "latar/teras.jpg", "grade": "hangat", "shot": "wide", "move": "push-in", "characters": [{ "id": "raka", "x": 0 }],

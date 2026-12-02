@@ -4,6 +4,9 @@
 //
 //   node render.mjs <folder-proyek> [--format 16:9|9:16|1:1|4:5] [--out file.mp4] [--preview] [--still detik] [--from s] [--to s] [--no-tts] [--cpu] [--workers n]
 //   node render.mjs voices [locale]        daftar suara TTS (mis. id-ID, en-US, ja-JP)
+//   node render.mjs <folder-proyek> --check-assets   cek gambar/audio yang belum ada
+//   node render.mjs <folder-proyek> --prompt-pack    tulis prompts-gambar.md (prompt Gemini → nama file)
+//   node render.mjs crop-wajah <folder-proyek> <tokoh>   potong kepala pose-diam → wajah-acuan.png
 //
 // Folder proyek berisi video.json + scene.html (+ aset). Lihat README.md.
 
@@ -14,6 +17,7 @@ import crypto from "node:crypto";
 import { spawn, spawnSync } from "node:child_process";
 import { fileURLToPath } from "node:url";
 import ffmpegPath from "ffmpeg-static";
+import { checkAssets, writePromptPack, cropFace } from "./assets.mjs";
 
 const ENGINE_DIR = path.dirname(fileURLToPath(import.meta.url));
 
@@ -239,6 +243,13 @@ async function listVoices(locale) {
 async function main() {
   const args = parseArgs(process.argv.slice(2));
   if (args._[0] === "voices") return listVoices(args._[1]);
+  if (args._[0] === "crop-wajah") {
+    const dir = path.resolve(args._[1] || "."), id = args._[2];
+    if (!id) die("Pakai: node render.mjs crop-wajah <folder-proyek> <id-tokoh>");
+    const c = JSON.parse(fs.readFileSync(path.join(dir, "video.json"), "utf8"));
+    try { log("wajah acuan →", cropFace(dir, c, id, ffmpegPath)); } catch (e) { die(e.message); }
+    return;
+  }
   if (!args._[0]) die("Pakai: node render.mjs <folder-proyek> [--out file.mp4] [--preview] [--still detik]");
 
   const projectDir = path.resolve(args._[0]);
@@ -253,6 +264,12 @@ async function main() {
     const wh = FORMATS[String(fmt).toLowerCase()];
     if (!wh) die(`format "${fmt}" nggak dikenal. Pilihan: ${Object.keys(FORMATS).join(", ")}`);
     [cfg.width, cfg.height] = wh;
+  }
+  if (args["check-assets"]) process.exit(checkAssets(projectDir, cfg));
+  if (args["prompt-pack"]) {
+    const r = writePromptPack(projectDir, cfg, path.resolve(typeof args["prompt-pack"] === "string" ? args["prompt-pack"] : path.join(projectDir, "prompts-gambar.md")));
+    log(`paket prompt → ${r.file}  (${r.done}/${r.total} file sudah ada)`);
+    return;
   }
   const preview = !!args.preview;
   const scale = preview ? 0.5 : 1;

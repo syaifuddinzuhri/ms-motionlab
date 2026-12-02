@@ -26,7 +26,7 @@ Kalau render gagal karena modul nggak ketemu, tunggu sebentar (install backgroun
 
 Kecepatan: default pakai GPU (Mac M1 ±1 detik render per 1 detik video 1080p). Tanpa GPU otomatis pindah ke CPU (±6–8× lebih lambat); di CPU boleh `--workers 3` buat bagi kerja. Selalu cek still dulu, baru render.
 
-Opsi lain: `--cpu` (paksa CPU), `--workers n`, `--format 16:9|9:16|1:1|4:5|4k`, `--from 10 --to 20` (render sebagian), `--out file.mp4`, `--no-tts` (tanpa suara, durasi diperkirakan dari jumlah kata).
+Opsi lain: `--cpu` (paksa CPU), `--workers n`, `--format 16:9|9:16|1:1|4:5|4k`, `--from 10 --to 20` (render sebagian), `--out file.mp4`, `--no-tts` (tanpa suara, durasi diperkirakan dari jumlah kata), `--check-assets` (daftar gambar/audio yang dipakai video.json tapi belum ada; exit 1 kalau ada yang wajib), `--prompt-pack [file]` (tulis `prompts-gambar.md`, lihat template cartoon-story).
 Daftar suara: `node <engine>/render.mjs voices id-ID` (ganti locale sesuai bahasa).
 
 ## video.json
@@ -211,6 +211,18 @@ File yang tidak ada otomatis jatuh ke `diam` / `netral`. Wajah ditempel di atas 
 - `shot`: `wide` | `medium` | `close` | `extreme`. `cam: "speaker"` + `close` = kamera pindah ke tokoh yang sedang bicara; `focus: "<id>"` mengunci ke satu tokoh.
 - Tokoh: `x` (-1 kiri … 1 kanan; default disebar otomatis), `facing` (1/-1, default saling berhadapan), `scale`, `action`/`expr` awal. `charScale` per scene.
 - Gerak otomatis: napas, badan goyang saat bicara, kepala mengangguk, gemetar saat `takut`/`kaget`, hentakan kecil saat ganti pose, kedip acak, pendengar menoleh.
+
+**Bikin aset dengan Gemini (paket prompt)**
+Engine tidak memanggil AI gambar; ia menyusun prompt yang tinggal ditempel ke aplikasi Gemini, lengkap dengan nama file tujuan.
+```jsonc
+"style": "Semi-realistic anime illustration, clean bold line art, soft painted shading",   // gaya, dipakai di semua prompt
+"cast": { "raka": { "desc": "a 14-year-old Indonesian boy, messy black hair, black t-shirt, blue shorts, sandals", … } },
+"backgrounds": { "latar/teras.jpg": "Front porch of a small house in an Indonesian housing complex, …" }
+```
+1. `node <engine>/render.mjs <proyek> --prompt-pack` → `prompts-gambar.md`: per tokoh (pose dulu, satu chat), lalu wajah (chat baru), lalu latar. Daftarnya diambil dari pose/ekspresi/latar yang benar-benar dipakai di `scenes`, warna/jam latar dari `grade`, rasio dari `format`. Centang ✅/⬜ menandai file yang sudah ada; jalankan ulang untuk memperbarui.
+2. Simpan `pose-diam.png` (latar dihapus), lalu `node <engine>/render.mjs crop-wajah <proyek> <tokoh>` → `wajah-acuan.png`: kepala dipotong persegi tepat di titik tempel wajah (`cast.face`), jadi hasil edit wajah langsung pas. Upload file ini ke chat baru untuk prompt wajah.
+3. `node <engine>/render.mjs <proyek> --check-assets` sebelum render: WAJIB (latar, `pose-diam`, `wajah-netral-tutup`) dan OPSIONAL (ada fallback) beserta scene pemakainya.
+Yang tetap manual: generate & download di Gemini, hapus latar putih tokoh (remove.bg/Canva/Preview), samakan ukuran kanvas pose.
 
 ## Template cinematic-2d (data per scene)
 ```jsonc
