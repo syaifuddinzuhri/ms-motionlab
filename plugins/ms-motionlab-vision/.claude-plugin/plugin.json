@@ -1,0 +1,12 @@
+{
+  "name": "ms-motionlab-vision",
+  "version": "1.0.0",
+  "description": "Persepsi video: frame + transkrip (Gemini, Whisper lokal, atau OpenAI) via MCP server",
+  "author": {
+    "name": "Jordan Vasconcelos"
+  },
+  "homepage": "https://github.com/jordanrendric/claude-video-vision",
+  "repository": "https://github.com/jordanrendric/claude-video-vision",
+  "license": "MIT",
+  "mcpServers": "./.mcp.json"
+}

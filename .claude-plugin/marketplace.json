@@ -1,6 +1,6 @@
 {
   "name": "ms-motionlab",
-  "description": "MS MotionLab: studio video AI untuk YouTube/Shorts/TikTok/Reels, render MP4 langsung atau paket produksi",
+  "description": "MS MotionLab: studio video AI untuk YouTube/Shorts/TikTok/Reels, plus paket skill video open-source gratis pilihan (Remotion, motion graphic, vision)",
   "owner": {
     "name": "syaifuddinzuhri"
   },
@@ -9,6 +9,54 @@
       "name": "ms-motionlab",
       "source": "./",
       "description": "Render MP4 (3D low-poly / motion 2D + TTS + caption) atau paket produksi video, genre & bahasa apa pun, portrait/landscape"
+    },
+    {
+      "name": "ms-motionlab-launch",
+      "source": "./plugins/ms-motionlab-launch",
+      "description": "Video peluncuran produk 15-30 detik (MP4, GIF, copy sosmed) dengan scaffold Remotion",
+      "license": "MIT",
+      "homepage": "https://github.com/EveryInc/product-launch-video",
+      "category": "video"
+    },
+    {
+      "name": "ms-motionlab-motion-craft",
+      "source": "./plugins/ms-motionlab-motion-craft",
+      "description": "Motion graphic Remotion digabung FFmpeg + Whisper untuk footage",
+      "license": "MIT",
+      "homepage": "https://github.com/vibegameengine/video-motion-craft",
+      "category": "video"
+    },
+    {
+      "name": "ms-motionlab-remotion-mg",
+      "source": "./plugins/ms-motionlab-remotion-mg",
+      "description": "Aturan motion design Remotion: spring, stagger, color grade, grain, Ken Burns, caption sinkron kata, loop render-cek-frame-perbaiki",
+      "license": "MIT",
+      "homepage": "https://github.com/haidrrrry/claude-remotion-skill",
+      "category": "video"
+    },
+    {
+      "name": "ms-motionlab-shotcraft",
+      "source": "./plugins/ms-motionlab-shotcraft",
+      "description": "Video promo produk sinematik dari screenshot sendiri: resep shot, preview motion, komponen, SFX, template Remotion",
+      "license": "Apache-2.0",
+      "homepage": "https://github.com/Vincentwei1021/video-shotcraft",
+      "category": "video"
+    },
+    {
+      "name": "ms-motionlab-vision",
+      "source": "./plugins/ms-motionlab-vision",
+      "description": "Persepsi video: frame + transkrip (Gemini, Whisper lokal, atau OpenAI) via MCP server",
+      "license": "MIT",
+      "homepage": "https://github.com/jordanrendric/claude-video-vision",
+      "category": "video"
+    },
+    {
+      "name": "ms-motionlab-watch",
+      "source": "./plugins/ms-motionlab-watch",
+      "description": "Tonton video (URL/lokal): frame bertimestamp + transkrip agar Claude bisa menganalisis",
+      "license": "MIT",
+      "homepage": "https://github.com/bradautomates/claude-video",
+      "category": "video"
     }
   ]
 }
