@@ -58,6 +58,7 @@ skills/ms-motionlab/
                            mg3d.js (motion graphic 3D: teks 3D, piala, globe, grafik 3D, dll.)
   templates/
     cinematic-2d/          cerita sinematik berlapis (contoh: Shorts horor Sandekala)
+    cartoon-story/         kartun bertokoh + dialog: tokoh gambar (pose + wajah) yang bicara, berkedip, ganti ekspresi
     lowpoly-3d/            contoh animasi serial 3D (karakter, desa, kamera)
     modern-2d/             motion graphic modern: karakter, dialog, chart, timeline, kartu kaca,
                            objek 3D (data.three), footage/talking head + overlay neon;

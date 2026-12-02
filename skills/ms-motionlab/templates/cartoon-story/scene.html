@@ -1,0 +1,262 @@
+<!doctype html>
+<html>
+<head>
+<meta charset="utf-8">
+<link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@500;700;900&family=Bangers&display=swap" rel="stylesheet">
+<style>
+  :root{--accent:#ffd400;--display:Bangers}
+  html,body{margin:0;width:100vw;height:100vh;overflow:hidden;background:#000;font-family:Montserrat,Arial,sans-serif;color:#fff}
+  #world{position:fixed;inset:0;overflow:hidden}
+  .shot{position:absolute;inset:0;overflow:hidden;display:none}
+  .cam{position:absolute;inset:0;transform-origin:50% 50%;will-change:transform}
+  .bg{position:absolute;inset:-6%;background-size:cover;background-position:center}
+  .char{position:absolute;bottom:0;transform-origin:50% 100%}
+  .char .rig{position:relative;height:100%;transform-origin:50% 100%}
+  .char img{position:absolute;display:block;opacity:0;pointer-events:none}
+  .char .pose{left:0;top:0;height:100%;width:auto}
+  .char .shadow{position:absolute;left:10%;right:10%;bottom:-1.2%;height:3%;border-radius:50%;background:rgba(0,0,0,.35);filter:blur(.8vmin)}
+  .fog{position:absolute;left:-40%;width:180%;pointer-events:none;filter:blur(3vmin)}
+  .grade{position:fixed;inset:0;pointer-events:none;z-index:40}
+  .vign{position:fixed;inset:0;pointer-events:none;z-index:60}
+  #text{position:fixed;inset:0;z-index:50;pointer-events:none}
+  .tb{gap:1.4vmin}
+  .kicker{font-weight:900;letter-spacing:.3em;font-size:3.2vmin;color:var(--accent);text-shadow:0 .3vmin 1.2vmin rgba(0,0,0,.8)}
+  .title{font-family:var(--display),Impact,sans-serif;font-size:11vmin;line-height:1;letter-spacing:.03em;-webkit-text-stroke:.35vmin #1a0f08;text-shadow:0 .7vmin 0 #1a0f08,0 1vmin 3vmin rgba(0,0,0,.6)}
+  .sub{font-weight:700;font-size:4vmin;text-shadow:0 .4vmin 1.6vmin rgba(0,0,0,.85)}
+</style>
+</head>
+<body>
+<div id="world"></div>
+<div class="grade" id="tint"></div>
+<div class="vign" id="vign"></div>
+<div id="text"></div>
+<script type="module">
+// Template cartoon-story: tokoh "wayang potongan" dari gambar (pose + wajah) yang hidup mengikuti dialog.
+// Aset per tokoh (folder cast[id].folder):
+//   pose-<aksi>.png          badan penuh per pose (diam, nunjuk, pinggang, kaget, …)
+//   wajah-<ekspresi>-tutup.png / -buka.png / -kedip.png   potongan kepala (mulut tutup/buka, mata tertutup)
+// Engine: lip-sync dari waktu kata TTS, kedip otomatis, napas, kepala goyang saat bicara, ganti pose halus,
+// kamera mengikuti pembicara, warna per scene (grade), kabut, latar foto dengan filter ilustrasi.
+import { ease, clamp, lerp, seeded } from "/_engine/lib/anim.js";
+import { createFX, cameraMove, flickerAt } from "/_engine/lib/fx.js";
+import { textBlock, animateText, place } from "/_engine/lib/kinetic.js";
+import { lipSync } from "/_engine/lib/character.js";
+
+const GRADES = {
+  netral:    { f: "", tint: "transparent", vign: 0.25, fog: 0 },
+  hangat:    { f: "sepia(.22) saturate(1.12) brightness(1.03) contrast(1.03)", tint: "rgba(255,170,90,.10)", vign: 0.3, fog: 0 },
+  ceria:     { f: "saturate(1.25) brightness(1.05)", tint: "transparent", vign: 0.15, fog: 0 },
+  sore:      { f: "sepia(.3) saturate(1.2) hue-rotate(-8deg) brightness(.95)", tint: "rgba(255,120,60,.16)", vign: 0.4, fog: 0 },
+  malam:     { fc: "brightness(.82) saturate(.8) hue-rotate(8deg)", f: "brightness(.62) saturate(.7) contrast(1.08) hue-rotate(10deg)", tint: "rgba(30,50,130,.25)", vign: 0.6, fog: 0.2 },
+  horor:     { fc: "saturate(.55) brightness(.88) contrast(1.08) hue-rotate(-8deg)", f: "saturate(.32) brightness(.62) contrast(1.15) hue-rotate(-12deg)", tint: "rgba(40,70,70,.30)", vign: 0.85, fog: 0.55 },
+  flashback: { f: "sepia(.7) brightness(.85) contrast(.95) blur(.04vmin)", tint: "rgba(120,80,40,.15)", vign: 0.9, fog: 0.15 },
+  sedih:     { fc: "saturate(.7) brightness(.92) hue-rotate(8deg)", f: "saturate(.55) brightness(.85) hue-rotate(12deg)", tint: "rgba(60,80,140,.18)", vign: 0.55, fog: 0.1 },
+};
+const SHOTS = { wide: 1, medium: 1.35, close: 2.0, extreme: 2.8 };
+
+let cfg, timeline, fx, W, H, shots = [], texts = [], built = {};
+const castCfg = () => cfg.cast || {};
+const folderOf = (id) => (castCfg()[id] || {}).folder || `tokoh/${id}`;
+
+// ---------- aset: muat dan catat yang benar-benar ada ----------
+const exists = {};
+function probe(src) {
+  if (src in exists) return exists[src];
+  return (exists[src] = new Promise((res) => { const im = new Image(); im.onload = () => res(im); im.onerror = () => res(null); im.src = src; }));
+}
+async function poseSrc(id, action) {
+  const f = folderOf(id), map = (castCfg()[id] || {}).poses || {};
+  for (const a of [map[action] || action, "diam"]) { if (a && await probe(`${f}/pose-${a}.png`)) return `${f}/pose-${a}.png`; }
+  return null;
+}
+async function faceSrc(id, expr, state) {
+  const f = folderOf(id), map = (castCfg()[id] || {}).expressions || {};
+  const e = map[expr] || expr;
+  for (const [ee, ss] of [[e, state], [e, "tutup"], ["netral", state], ["netral", "tutup"]]) {
+    if (ee && await probe(`${f}/wajah-${ee}-${ss}.png`)) return `${f}/wajah-${ee}-${ss}.png`;
+  }
+  return null;
+}
+
+// ---------- latar: filter ilustrasi (posterize + garis tepi) dihitung sekali di setup ----------
+async function illustrate(src, style) {
+  const im = await probe(src);
+  if (!im) return null;
+  if (style === "asli" || style === "none") return src;
+  const s = Math.min(1, 1280 / im.width), w = Math.round(im.width * s), h = Math.round(im.height * s);
+  const c = document.createElement("canvas"); c.width = w; c.height = h;
+  const x = c.getContext("2d"); x.drawImage(im, 0, 0, w, h);
+  const d = x.getImageData(0, 0, w, h), p = d.data, lum = new Float32Array(w * h);
+  for (let i = 0; i < w * h; i++) lum[i] = p[i * 4] * 0.3 + p[i * 4 + 1] * 0.59 + p[i * 4 + 2] * 0.11;
+  const lv = 7, q = (v) => Math.round(Math.round((v / 255) * (lv - 1)) / (lv - 1) * 255);
+  const out = x.createImageData(w, h), o = out.data;
+  for (let yy = 1; yy < h - 1; yy++) for (let xx = 1; xx < w - 1; xx++) {
+    const i = yy * w + xx;
+    const gx = lum[i - w + 1] + 2 * lum[i + 1] + lum[i + w + 1] - lum[i - w - 1] - 2 * lum[i - 1] - lum[i + w - 1];
+    const gy = lum[i + w - 1] + 2 * lum[i + w] + lum[i + w + 1] - lum[i - w - 1] - 2 * lum[i - w] - lum[i - w + 1];
+    const edge = Math.min(1, Math.max(0, (Math.hypot(gx, gy) - 70) / 160));
+    const k = 1 - edge * 0.85;
+    for (let ch = 0; ch < 3; ch++) o[i * 4 + ch] = (q(p[i * 4 + ch]) * 0.6 + p[i * 4 + ch] * 0.4) * k;
+    o[i * 4 + 3] = 255;
+  }
+  x.putImageData(out, 0, 0);
+  return c.toDataURL("image/jpeg", 0.9);
+}
+
+// ---------- tokoh di scene ----------
+function slots(n) { return n === 1 ? [0] : n === 2 ? [-0.36, 0.36] : n === 3 ? [-0.5, 0, 0.5] : Array.from({ length: n }, (_, i) => -0.6 + (1.2 * i) / (n - 1)); }
+function charsOf(d) {
+  const fromLines = d.lines ? [...new Set(d.lines.map((l) => l.who).filter((w) => w && w !== "narator" && castCfg()[w] !== undefined))] : [];
+  const raw = (d.characters || fromLines).map((c) => (typeof c === "string" ? { id: c } : { ...c }));
+  const pos = slots(raw.length);
+  return raw.map((c, i) => ({ ...c, x: c.x ?? pos[i], facing: c.facing ?? (raw.length > 1 ? (pos[i] < 0 ? 1 : -1) : 1) }));
+}
+const lineAt = (d, local) => (d.lines || []).find((l) => local >= l.start - 0.05 && local <= l.end + 0.08) || null;
+const lastLineOf = (d, who, local) => { let r = null; for (const l of d.lines || []) if (l.who === who && l.start - 0.05 <= local) r = l; return r; };
+
+async function buildShot(sc, idx) {
+  const d = sc.data, el = document.createElement("div"); el.className = "shot";
+  const cam = document.createElement("div"); cam.className = "cam"; el.appendChild(cam);
+  const bg = document.createElement("div"); bg.className = "bg"; cam.appendChild(bg);
+  if (d.bg) {
+    const key = d.bg + "|" + (d.bgStyle || cfg.bgStyle || "ilustrasi");
+    built[key] = built[key] || illustrate(d.bg, d.bgStyle || cfg.bgStyle || "ilustrasi");
+    const url = await built[key];
+    if (url) bg.style.backgroundImage = `url("${url}")`;
+  } else bg.style.background = "linear-gradient(#6f8fb0,#d9c6a5 70%,#9b7b58 70%)";
+  const chars = [];
+  for (const c of charsOf(d)) {
+    const conf = castCfg()[c.id] || {};
+    const wrap = document.createElement("div"); wrap.className = "char";
+    const rig = document.createElement("div"); rig.className = "rig"; wrap.appendChild(rig);
+    rig.innerHTML = `<div class="shadow"></div>`;
+    // kumpulkan pose & wajah yang dipakai tokoh ini di scene ini
+    const actions = new Set([c.action || conf.action || "diam"]), exprs = new Set([c.expr || conf.expr || "netral"]);
+    for (const l of d.lines || []) if (l.who === c.id) { if (l.action) actions.add(l.action); if (l.expr) exprs.add(l.expr); }
+    const poses = {}, faces = {};
+    for (const a of actions) { const s = await poseSrc(c.id, a); if (s) { const im = document.createElement("img"); im.className = "pose"; im.src = s; rig.appendChild(im); poses[a] = im; } }
+    const faceBox = document.createElement("div"); faceBox.style.position = "absolute"; rig.appendChild(faceBox);
+    for (const e of exprs) for (const st of ["tutup", "buka", "kedip"]) {
+      const s = await faceSrc(c.id, e, st); if (!s) continue;
+      const k = `${e}-${st}`, im = document.createElement("img"); im.src = s; im.style.cssText = "position:absolute;inset:0;width:100%;height:100%"; faceBox.appendChild(im); faces[k] = im;
+    }
+    cam.appendChild(wrap);
+    const first = Object.values(poses)[0];
+    const aspect = first ? (first.naturalWidth || 500) / (first.naturalHeight || 1000) : 0.5;
+    chars.push({ ...c, conf, wrap, rig, poses, faces, faceBox, aspect, seed: idx * 13 + chars.length * 7 });
+  }
+  // kabut horor/malam: 3 pita yang bergeser
+  const g = GRADES[d.grade || cfg.grade || "netral"] || GRADES.netral, fogAmt = d.fog ?? g.fog, fogs = [];
+  for (let i = 0; i < 3 && fogAmt > 0; i++) {
+    const f = document.createElement("div"); f.className = "fog";
+    f.style.cssText += `top:${45 + i * 14}%;height:45%;opacity:${fogAmt};background:radial-gradient(ellipse at ${30 + i * 20}% 50%,rgba(200,210,215,.55),rgba(200,210,215,0) 62%)`;
+    cam.appendChild(f); fogs.push(f);
+  }
+  document.getElementById("world").appendChild(el);
+  return { el, cam, bg, chars, fogs, g };
+}
+
+// ---------- teks judul (opsional) ----------
+function buildText(sc, idx) {
+  const T = sc.data.text; if (!T) return null;
+  const box = document.createElement("div"); box.className = "tb"; const parts = [];
+  if (T.kicker) parts.push({ el: textBlock(box, T.kicker, { cls: "kicker" }), style: "fade", delay: 0.1 });
+  if (T.title) parts.push({ el: textBlock(box, T.title, { cls: "title", by: "word" }), style: T.style || "punch", delay: 0.2 });
+  if (T.sub) parts.push({ el: textBlock(box, T.sub, { cls: "sub" }), style: "rise", delay: 0.55 });
+  place(box, T.position || (idx === 0 ? "center" : "upper"));
+  document.getElementById("text").appendChild(box);
+  return { box, parts, T };
+}
+
+// ---------- tiap frame ----------
+function poseChars(S, sc, local, t) {
+  const d = sc.data, cur = lineAt(d, local), unitH = H * (cfg.charHeight ?? 0.66);
+  S.chars.forEach((c, i) => {
+    const conf = c.conf, mine = lastLineOf(d, c.id, local), speaking = !!cur && cur.who === c.id;
+    const fresh = mine && (speaking || local < mine.end + 0.9);
+    const action = (fresh && mine.action) || c.action || conf.action || "diam";
+    const expr = (mine && mine.expr) || c.expr || conf.expr || "netral";
+    // ukuran & posisi
+    const h = unitH * (conf.scale ?? 1) * (c.scale ?? 1) * (d.charScale ?? 1), w = h * c.aspect;
+    c.wrap.style.height = h + "px"; c.wrap.style.width = w + "px";
+    c.wrap.style.left = (W / 2 + c.x * W * 0.5 - w / 2) + "px";
+    c.wrap.style.bottom = (H * (d.floor ?? cfg.floor ?? 0.05)) + "px";
+    // gerak tubuh: napas, goyang saat bicara, kaget/takut gemetar, pindah pose = hentakan kecil
+    const breath = Math.sin(t * 2.1 + c.seed) * 0.008;
+    const talkBob = speaking ? Math.sin(t * 7.3 + c.seed) * 0.006 + Math.abs(Math.sin(t * 3.1)) * 0.004 : 0;
+    const scared = ["takut", "kaget"].includes(expr) ? Math.sin(t * 45 + c.seed) * 0.5 : 0;
+    const poseAge = mine && mine.action && fresh ? local - mine.start : 9;
+    const hop = poseAge < 0.25 ? Math.sin((poseAge / 0.25) * Math.PI) * 0.025 : 0;
+    const sway = Math.sin(t * 0.9 + c.seed) * (speaking ? 1.6 : 0.7);
+    c.rig.style.transform = `translateX(${scared}px) rotate(${sway * 0.4}deg) scale(${(c.facing < 0 ? -1 : 1)}, ${1 + breath + talkBob - hop * 0.5}) translateY(${-hop * h}px)`;
+    // pose: tampilkan yang aktif, sedikit crossfade 0.12 dtk
+    for (const [a, im] of Object.entries(c.poses)) im.style.opacity = a === action || (!c.poses[action] && a === Object.keys(c.poses)[0]) ? 1 : 0;
+    // wajah: posisi relatif gambar pose
+    const fa = { x: 0.5, y: 0.2, w: 0.6, ...(conf.face || {}), ...((conf.faceAt || {})[action] || {}) };
+    const fw = w * fa.w;
+    const nod = speaking ? Math.sin(t * 5.2 + c.seed) * 2.2 : Math.sin(t * 0.8 + c.seed) * 0.8;
+    const look = cur && !speaking && cur.who !== "narator" ? 3 : 0;
+    c.faceBox.style.cssText = `position:absolute;width:${fw}px;height:${fw}px;left:${w * fa.x - fw / 2}px;top:${h * fa.y - fw / 2}px;transform:rotate(${nod + look}deg);transform-origin:50% 85%`;
+    // mulut & kedip
+    const open = speaking && lipSync(t) > 0.32;
+    const r = seeded(c.seed + Math.floor((t + c.seed) / 3.7)), bt = ((t + c.seed) % 3.7) - (1.2 + r() * 2);
+    const blink = bt > 0 && bt < 0.13;
+    const pick = blink && c.faces[`${expr}-kedip`] ? `${expr}-kedip` : open && c.faces[`${expr}-buka`] ? `${expr}-buka` : c.faces[`${expr}-tutup`] ? `${expr}-tutup` : Object.keys(c.faces).find((k) => k.startsWith("netral-" + (open ? "buka" : "tutup"))) || Object.keys(c.faces)[0];
+    for (const [k, im] of Object.entries(c.faces)) im.style.opacity = k === pick ? 1 : 0;
+  });
+  return cur;
+}
+
+function camera(S, sc, local, t, cur, shake) {
+  const d = sc.data;
+  const move = d.move || ["push-in", "drift", "pan-right", "pull-out", "pan-left"][sc.index % 5];
+  const base = SHOTS[d.shot || (S.chars.length ? "medium" : "wide")] || 1.3;
+  // fokus: pembicara (kalau shot close/auto), selain itu tengah-tengah para tokoh
+  const xs = S.chars.map((c) => c.x), mid = xs.length ? (Math.min(...xs) + Math.max(...xs)) / 2 : 0;
+  let fxTarget = mid, zoom = base;
+  if (d.focus) { const c = S.chars.find((o) => o.id === d.focus); if (c) fxTarget = c.x; }
+  else if ((d.shot === "close" || d.shot === "extreme" || d.cam === "speaker") && cur) {
+    const c = S.chars.find((o) => o.id === cur.who); if (c) fxTarget = c.x;
+  }
+  if (d.cam === "speaker" && cur && cur.close) zoom = SHOTS.close;
+  const m = cameraMove(move, local, sc.duration, { zoom, strength: d.moveStrength ?? 0.7 });
+  // fokus vertikal: wide = tengah, makin dekat makin ke arah wajah
+  const fy = lerp(0.5, 0.3, clamp((m.z - 1) / 1.4));
+  const tx = -fxTarget * W * 0.5 * (1 - 1 / m.z) * 1.15, ty = (0.5 - fy) * H * (1 - 1 / m.z) * 1.2;
+  S.cam.style.transform = `translate(${tx + m.x * W / 100 + shake.x * 8}px, ${ty + m.y * H / 100 + shake.y * 8}px) scale(${m.z}) rotate(${shake.r * 0.5}deg)`;
+  S.bg.style.transform = `translate(${-m.x * 0.4}vmin, ${-m.y * 0.4}vmin)`;   // latar sedikit tertinggal = kedalaman
+  S.fogs.forEach((f, i) => f.style.transform = `translateX(${Math.sin(t * 0.07 * (i + 1) + i) * 12}%)`);
+}
+
+window.video = {
+  async setup({ config, timeline: tl, width, height }) {
+    cfg = config; timeline = tl; W = width; H = height;
+    for (const [k, v] of Object.entries(config.theme || {})) document.documentElement.style.setProperty("--" + k, v);
+    for (const [i, sc] of tl.entries()) shots.push(await buildShot(sc, i));
+    texts = tl.map((sc, i) => buildText(sc, i));
+    fx = createFX({ mood: config.mood || "none", target: null, fog: false, particles: null, vignette: 0, tint: "transparent", ...(config.fx || {}) });
+    await Promise.all(Object.keys(exists).map((k) => exists[k]));
+  },
+  frame(t, ctx) {
+    const { scene: sc, local } = ctx, i = sc.index, d = sc.data;
+    const st = fx.frame(t, ctx, { shake: d.shake, flicker: d.flicker, lightning: d.lightning, lightningAt: d.lightningAt });
+    shots.forEach((S, j) => S.el.style.display = j === i ? "block" : "none");
+    texts.forEach((tx, j) => tx && (tx.box.style.display = j === i ? "flex" : "none"));
+    const S = shots[i], g = S.g;
+    const cur = poseChars(S, sc, local, t);
+    camera(S, sc, local, t, cur, st.shake || { x: 0, y: 0, r: 0 });
+    // warna per scene (bisa pindah dari hangat ke horor antar-scene)
+    const flick = d.flicker ? 1 - flickerAt(t, d.flicker) * 0.5 : 1;
+    S.bg.style.filter = `${g.f} brightness(${flick})`;
+    const fc = `${g.fc ?? g.f} brightness(${(0.4 + 0.6 * flick).toFixed(3)})`;
+    S.chars.forEach((c) => c.wrap.style.filter = fc);
+    document.getElementById("tint").style.background = g.tint;
+    document.getElementById("tint").style.mixBlendMode = "soft-light";
+    document.getElementById("vign").style.background = `radial-gradient(ellipse at 50% 48%,rgba(0,0,0,0) ${Math.round(72 - g.vign * 32)}%,rgba(0,0,0,${(0.3 + g.vign * 0.6).toFixed(2)}) 100%)`;
+    const tx = texts[i];
+    if (tx) { const dur = Math.min(sc.duration, tx.T.hold ?? sc.duration); tx.parts.forEach((p) => animateText(p.el, p.style, local, dur, { delay: p.delay })); }
+  },
+};
+</script>
+</body>
+</html>

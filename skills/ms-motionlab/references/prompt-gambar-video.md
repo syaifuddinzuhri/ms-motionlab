@@ -43,6 +43,16 @@ Tulis arahan audio di kalimat terpisah: `Audio: distant thunder, crickets, soft 
 - Kunci seed kalau tool-nya bisa.
 - Bikin 1 gambar referensi utama (depan, samping, full body) sebelum produksi scene.
 
+## Tokoh puppet (template `cartoon-story`)
+Tujuannya satu set gambar tokoh yang konsisten untuk digerakkan engine.
+1. **Character sheet**: satu gambar badan penuh tampak depan, latar putih polos.
+   `Character sheet of a 14-year-old Indonesian boy, messy black hair, black graphic t-shirt, blue shorts, flip-flops. Semi-realistic anime illustration, clean line art, soft painted shading. Full body, front view, standing straight, arms relaxed, plain white background.`
+2. **Pose**: minta variasi dari gambar yang sama: "same character, same outfit, same size and framing, now pointing to the right / hands on hips / both hands on head (scared)". Kepala usahakan tetap di posisi yang sama.
+3. **Wajah**: crop kepala jadi persegi (rambut ikut) dari pose diam, lalu edit sebagian (inpaint) hanya area wajah: mulut terbuka, mata tertutup, lalu ekspresi lain (senang, takut, marah, jahil, sedih) masing-masing versi tutup/buka/kedip. Jangan ubah rambut dan bentuk kepala supaya tidak "loncat" saat ditukar.
+4. **Hapus latar** (remove.bg, Canva/Photoshop, atau `rembg`) → PNG transparan. Samakan ukuran kanvas semua pose.
+5. **Latar**: foto lokasi sendiri atau gambar AI tanpa tokoh (`… empty alley at dusk, no people, wide shot`). `bgStyle: "ilustrasi"` membuat foto senada dengan tokoh kartun.
+Desain tokoh harus orisinal; jangan meniru tokoh, kostum, atau gaya khas kreator lain.
+
 ## Tool (cek versi terbaru, cepat berubah)
 | Kebutuhan | Pilihan |
 |---|---|

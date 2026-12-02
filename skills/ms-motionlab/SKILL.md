@@ -73,6 +73,7 @@ Ikuti `references/sinematik.md` (standar default, user nggak perlu memintanya) d
    | Template | Pakai untuk |
    |---|---|
    | `cinematic-2d` | **Default untuk cerita**: horor, mitos, misteri, drama, sejarah, dokumenter, kisah nyata, motivasi. Lokasi berlapis parallax (desa, sawah, hutan, bambu, kota, gunung, laut, jalan, ruangan), tokoh, sosok gaib, atau gambar AI sendiri |
+   | `cartoon-story` | **Kartun bertokoh dengan dialog** (gaya animasi kartun YouTube): tokoh dari gambar (pose + wajah mulut tutup/buka/kedip) yang hidup mengikuti `lines`: lip-sync, kedip, napas, ganti pose & ekspresi, kamera ikut pembicara, warna per scene (hangat → horor), latar foto/AI dengan filter ilustrasi. Gambar tokoh dibuat user dengan AI image (lihat `references/prompt-gambar-video.md` bagian "Tokoh puppet") |
    | `modern-2d` | **Default untuk edukasi/explainer/data**: motion graphic modern (background bergerak, transisi grafis, kartu kaca, chart animatif, timeline, checklist), karakter 2D ber-rig dengan ekspresi & lip-sync, dialog dua tokoh. `"preset": "hype"` → promo/event/olahraga/trailer (tipografi poster, flare, RGB split, kertas koran, cairan 3D, foto/footage sendiri). `data.three` → **motion graphic 3D** (teks 3D, piala, medali, koin, globe, grafik batang 3D, kartu peta, bentuk abstrak); `data.video` → footage/talking head + overlay neon/label |
    | `motion-2d` | Explainer sederhana/klasik (judul, poin, angka, gambar) |
    | `lowpoly-3d` | Animasi 3D berkarakter, serial dunia kecil |

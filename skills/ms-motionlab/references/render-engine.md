@@ -18,6 +18,7 @@ Kalau render gagal karena modul nggak ketemu, tunggu sebentar (install backgroun
    - `templates/modern-2d` → **motion graphic modern** (edukasi, explainer, data, karakter 2D, dialog) dan `"preset": "hype"` untuk promo/event/olahraga
    - `templates/motion-2d` → explainer klasik sederhana/slideshow gambar AI
    - `templates/cinematic-2d` → cerita sinematik 2.5D (horor, misteri, drama, sejarah, dokumenter): lokasi berlapis parallax, tokoh, sosok, gambar AI
+   - `templates/cartoon-story` → kartun bertokoh dengan dialog: tokoh "wayang potongan" dari gambar AI (pose + wajah) yang bicara, berkedip, berganti pose & ekspresi
 2. Edit `video.json` (naskah per scene) dan `scene.html` (visual) sesuai brief.
 3. Cek still dulu (murah): `node <engine>/render.mjs <proyek> --preview --still 2,8,15` → lihat PNG-nya pakai Read. Perbaiki komposisi, caption ketutup, objek kepotong.
 4. Preview cepat (½ resolusi, 15 fps): `node <engine>/render.mjs <proyek> --preview`
@@ -183,6 +184,33 @@ Per scene `data` (umum): `layout`, `kicker`, `title`, `highlight` (kata/array ka
 | `outro` | `cta`, `ctaIcon`, karakter opsional | Ajakan follow + confetti |
 
 Layout apa pun yang diberi `character` otomatis jadi dua kolom (karakter + isi). Pose karakter berpindah mulus kalau tokoh yang sama muncul di scene berikutnya. Contoh lengkap: `templates/modern-2d/video.json` (edukasi berkarakter), `video.dialog.json` (dialog antar-tokoh, mode `lines`), dan `video.hype.json` (promo).
+
+## Template cartoon-story (kartun bertokoh + dialog)
+Tokoh berupa gambar (bukan kode), jadi kualitasnya mengikuti gambar yang disiapkan. Contoh siap jalan: tokoh `raka` & `sari` + latar `teras`/`gang` (placeholder, ganti dengan gambar sendiri).
+
+**Aset per tokoh** (folder `cast[id].folder`, default `tokoh/<id>`), PNG transparan, semua pose satu ukuran kanvas:
+| File | Isi |
+|---|---|
+| `pose-<aksi>.png` | Badan penuh per pose. Wajib `pose-diam.png`; lainnya bebas nama (`nunjuk`, `pinggang`, `kaget`, `duduk`, …) |
+| `wajah-<ekspresi>-tutup.png` | Potongan kepala (persegi), mulut tertutup. Wajib `wajah-netral-tutup.png` |
+| `wajah-<ekspresi>-buka.png` | Sama, mulut terbuka (lip-sync). Opsional per ekspresi |
+| `wajah-<ekspresi>-kedip.png` | Sama, mata tertutup (kedip otomatis). Opsional |
+File yang tidak ada otomatis jatuh ke `diam` / `netral`. Wajah ditempel di atas kepala pose: atur `cast[id].face = { x, y, w }` (pusat & lebar, pecahan ukuran gambar pose; default `{ x: 0.5, y: 0.2, w: 0.6 }`), dan `faceAt: { "<aksi>": {…} }` kalau kepala bergeser di pose tertentu.
+
+**video.json**
+```jsonc
+"charHeight": 0.66,          // tinggi tokoh (pecahan tinggi layar) di shot wide
+"bgStyle": "ilustrasi",      // latar: ilustrasi (posterize + garis tepi, disarankan untuk foto) | asli
+"cast": { "raka": { "folder": "tokoh/raka", "scale": 1, "voice": "id-ID-ArdiNeural", "pitch": "+12Hz", "name": "Raka", "color": "#8fb4ff",
+                    "poses": { "point-right": "nunjuk" }, "expressions": { "happy": "senang" } } },   // alias opsional
+"scenes": [{ "data": { "bg": "latar/teras.jpg", "grade": "hangat", "shot": "medium", "cam": "speaker", "move": "drift",
+                       "characters": ["raka", { "id": "sari", "x": 0.4, "facing": -1 }], "text": { "kicker": "…", "title": "…" } },
+             "lines": [{ "who": "raka", "text": "…", "expr": "jahil", "action": "nunjuk" }] }]
+```
+- `grade` per scene: `netral`, `hangat`, `ceria`, `sore`, `malam`, `horor`, `flashback`, `sedih` (horor/malam menambah kabut; tokoh di-grade lebih ringan dari latar supaya tetap terbaca). `fog` (0–1) dan `flicker` menimpa.
+- `shot`: `wide` | `medium` | `close` | `extreme`. `cam: "speaker"` + `close` = kamera pindah ke tokoh yang sedang bicara; `focus: "<id>"` mengunci ke satu tokoh.
+- Tokoh: `x` (-1 kiri … 1 kanan; default disebar otomatis), `facing` (1/-1, default saling berhadapan), `scale`, `action`/`expr` awal. `charScale` per scene.
+- Gerak otomatis: napas, badan goyang saat bicara, kepala mengangguk, gemetar saat `takut`/`kaget`, hentakan kecil saat ganti pose, kedip acak, pendengar menoleh.
 
 ## Template cinematic-2d (data per scene)
 ```jsonc

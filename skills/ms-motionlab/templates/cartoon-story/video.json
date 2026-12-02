@@ -1,0 +1,44 @@
+{
+  "title": "Uang Kembalian (contoh cartoon-story)",
+  "output": "contoh-cartoon-story",
+  "format": "16:9",
+  "fps": 30,
+  "scene": "scene.html",
+  "mood": "none",
+  "ambience": "hangat",
+  "autoSfx": true,
+  "voice": "id-ID-ArdiNeural",
+  "lineGap": 0.3,
+  "bgStyle": "ilustrasi",
+  "charHeight": 0.66,
+  "captions": { "bottom": 0.05, "maxWords": 7, "size": 0.034 },
+  "cast": {
+    "raka": { "folder": "tokoh/raka", "voice": "id-ID-ArdiNeural", "pitch": "+12Hz", "rate": "+8%", "name": "Raka", "color": "#8fb4ff" },
+    "sari": { "folder": "tokoh/sari", "scale": 0.78, "voice": "id-ID-GadisNeural", "pitch": "+28Hz", "rate": "+6%", "name": "Sari", "color": "#ff9ec4" }
+  },
+  "scenes": [
+    { "id": "buka", "data": { "bg": "latar/teras.jpg", "grade": "hangat", "shot": "wide", "move": "push-in", "characters": [{ "id": "raka", "x": 0 }],
+        "text": { "kicker": "CERITA KARTUN", "title": "UANG KEMBALIAN", "position": "top" } },
+      "lines": [{ "who": "narator", "text": "Sore itu, Raka dapat uang kembalian dua puluh ribu." }] },
+
+    { "id": "rebutan", "data": { "bg": "latar/teras.jpg", "grade": "hangat", "shot": "medium", "move": "drift", "characters": ["raka", "sari"] },
+      "lines": [
+        { "who": "raka", "text": "Asyik! Ini buat main PS.", "expr": "senang", "action": "pinggang" },
+        { "who": "sari", "text": "Kak! Beliin aku pentol dulu!", "expr": "marah", "action": "nunjuk" },
+        { "who": "raka", "text": "Nggak mau. Uangnya punyaku.", "expr": "jahil", "action": "diam" },
+        { "who": "sari", "text": "Huu... Kakak pelit.", "expr": "sedih" }
+      ] },
+
+    { "id": "jahil", "data": { "bg": "latar/teras.jpg", "grade": "sore", "shot": "close", "cam": "speaker", "move": "push-in", "characters": ["raka", "sari"] },
+      "lines": [
+        { "who": "raka", "text": "Eh, penjual pentol ada di ujung gang itu loh. Sana beli sendiri.", "expr": "jahil", "action": "nunjuk" },
+        { "who": "sari", "text": "Gang yang serem itu?", "expr": "takut", "action": "kaget", "sfx": [{ "synth": "pop" }] }
+      ] },
+
+    { "id": "gang", "data": { "bg": "latar/gang.jpg", "grade": "horor", "shot": "medium", "move": "push-in", "transition": "dip", "flicker": 0.25, "characters": [{ "id": "raka", "x": 0 }] },
+      "lines": [
+        { "who": "narator", "text": "Tapi malam itu, justru Raka yang harus lewat gang itu sendirian." },
+        { "who": "raka", "text": "Kok... gangnya nggak habis-habis?", "expr": "takut", "action": "kaget", "sfx": [{ "synth": "heartbeat", "at": 0.2 }] }
+      ] }
+  ]
+}
