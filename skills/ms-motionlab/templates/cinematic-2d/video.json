@@ -1,0 +1,33 @@
+{
+  "title": "Sandekala - Jangan Keluar Saat Maghrib",
+  "output": "sandekala-shorts",
+  "format": "9:16",
+  "fps": 30,
+  "scene": "scene.html",
+  "mood": "horor",
+  "ambience": "horor",
+  "autoSfx": true,
+  "voice": "id-ID-ArdiNeural",
+  "rate": "-6%",
+  "pitch": "-4Hz",
+  "padding": 0.45,
+  "theme": { "accent": "#d94a3a", "display": "Cinzel" },
+  "captions": { "maxWords": 4, "highlight": "#ff5a4a", "bottom": 0.11, "size": 0.058 },
+  "music": null,
+  "scenes": [
+    { "id": "hook", "narration": "Kalau maghrib tiba, jangan pernah main di luar rumah.",
+      "data": { "set": "desa", "time": "senja", "shot": "wide", "move": "push-in", "text": { "kicker": "MITOS SUNDA", "title": "Sandekala", "rule": true } } },
+    { "id": "raka", "narration": "Raka nggak percaya. Dia terus main petak umpet, padahal azan sudah lama selesai.",
+      "data": { "set": "sawah", "time": "senja", "shot": "medium", "subject": "anak", "subjectX": -0.2, "move": "pan-right", "transition": "fade" } },
+    { "id": "sepi", "narration": "Satu per satu temannya pulang. Sampai tinggal dia sendirian, di depan kebun bambu.",
+      "data": { "set": "bambu", "time": "senja", "shot": "wide", "subject": "anak", "subjectX": 0.1, "move": "pull-out", "transition": "dip" } },
+    { "id": "jangkrik", "narration": "Lalu suara jangkrik berhenti. Semuanya hening.",
+      "data": { "set": "bambu", "time": "malam", "shot": "close", "subject": "anak", "move": "handheld", "transition": "blur", "shake": 0.6, "text": { "title": "hening...", "style": "blur", "position": "center" } } },
+    { "id": "sosok", "narration": "Dari balik pohon beringin, ada yang memanggil namanya. Pelan sekali.",
+      "data": { "set": "hutan", "time": "malam", "shot": "medium", "landmark": "beringin", "landmarkX": -0.15, "subject": "sosok", "subjectX": 0.25, "reveal": 1.2, "move": "push-in", "transition": "dip", "flicker": 0.3 } },
+    { "id": "twist", "narration": "Raka menoleh. Dan sejak malam itu, nggak ada yang pernah melihat Raka lagi.",
+      "data": { "set": "desa", "time": "malam", "shot": "wide", "move": "pull-out", "transition": "flash", "lightning": true, "lightningAt": 0.2, "text": { "title": "Raka hilang", "style": "glitch", "position": "center" } } },
+    { "id": "penutup", "narration": "Di daerahmu, larangan maghrib ini disebut apa?",
+      "data": { "set": "desa", "time": "malam", "shot": "medium", "move": "drift", "transition": "dip", "text": { "kicker": "KONON KATANYA", "title": "Kamu percaya?", "sub": "tulis di komentar", "position": "center" } } }
+  ]
+}

@@ -18,7 +18,8 @@ Studio video AI. Claude jadi sutradara: dari ide sampai video siap upload. Genre
 Referensi (baca saat dibutuhkan):
 | File | Isi |
 |---|---|
-| `references/render-engine.md` | Cara pakai engine, format `video.json`, kontrak `scene.html`, library 3D/animasi, QA |
+| `references/sinematik.md` | **Wajib dibaca sebelum render**: kamera bergerak, kedalaman, mood, teks kinetik & posisi, transisi, ambience/SFX, cara tampil realistis |
+| `references/render-engine.md` | Cara pakai engine, format `video.json`, kontrak `scene.html`, library 3D/animasi/efek, QA |
 | `references/genre-presets.md` | Struktur, nada, visual, musik per genre; format & durasi per platform; penonton global |
 | `references/prompt-gambar-video.md` | Prompt gambar & video AI, kosakata kamera, konsistensi karakter, daftar tool |
 | `references/editing-audio-retensi.md` | Retensi, editing, sound design, subtitle, thumbnail, SEO, analitik |
@@ -66,14 +67,24 @@ Ditulis buat didengar: kalimat pendek, satu ide per kalimat, bahasa ngobrol, bua
 - Data/angka/peta/langkah → motion graphic, bukan gambar AI.
 
 ## Mode A: Render MP4
-Ikuti `references/render-engine.md`. Ringkasnya:
+Ikuti `references/sinematik.md` (standar default, user nggak perlu memintanya) dan `references/render-engine.md`. Ringkasnya:
 1. Pastikan engine siap: plugin menyiapkannya otomatis saat sesi mulai. Kalau `engine/node_modules` belum ada, jalankan `npm run setup` di `engine/` (detail di `references/render-engine.md`).
-2. Salin template ke folder kerja user: `lowpoly-3d` (animasi 3D berkarakter, serial cerita, dunia kecil) atau `motion-2d` (explainer, listicle, kuis, angka, slideshow gambar AI). Bisa juga bikin `scene.html` sendiri dari nol (Three.js/Canvas/SVG/CSS) selama ikut kontraknya.
-3. Isi `video.json`: `format` sesuai brief, `voice` sesuai bahasa, satu scene = satu kalimat/ide naskah, `data` buat shot/teks/gambar.
-4. Ubah `scene.html` sesuai cerita: lokasi, objek, karakter, shot per scene.
-5. **Cek still** di 3–5 titik → lihat gambarnya → perbaiki. Ulangi sampai rapi.
-6. Render `--preview`, cek, lalu render final. Kirim `.mp4` + `.srt` ke user, plus judul/deskripsi/tag (Langkah 6).
+2. Pilih template, salin ke folder kerja user (jangan render di folder skill):
+   | Template | Pakai untuk |
+   |---|---|
+   | `cinematic-2d` | **Default untuk cerita**: horor, mitos, misteri, drama, sejarah, dokumenter, kisah nyata, motivasi. Lokasi berlapis parallax (desa, sawah, hutan, bambu, kota, gunung, laut, jalan, ruangan), tokoh, sosok gaib, atau gambar AI sendiri |
+   | `motion-2d` | Explainer, listicle, kuis, angka/statistik, tips |
+   | `lowpoly-3d` | Animasi 3D berkarakter, serial dunia kecil |
+3. Isi `video.json`:
+   - `format` sesuai brief, `voice`/`rate`/`pitch` sesuai genre (horor lambat dan berat, Shorts cepat)
+   - **`mood`** sesuai genre (`horor`, `misteri`, `malam`, `hujan`, `epik`, `hangat`, `dokumenter`, `sains`, `ceria`)
+   - **`ambience`** + **`autoSfx: true`** supaya video tidak pernah sunyi
+   - Satu scene = satu kalimat/ide. Tiap scene: lokasi/waktu, `shot` (wide/medium/close), `move`, `transition`, `text` (kata kunci 2–5 kata, bukan salinan narasi)
+4. Ubah `scene.html` hanya kalau butuh lokasi/objek baru. Template sudah membawa kamera bergerak, kedalaman, efek film, dan teks kinetik.
+5. **Cek still** di 5–8 titik → lihat gambarnya → perbaiki (terlalu gelap, tokoh tertutup caption, teks bertabrakan, komposisi kosong). Ulangi sampai rapi.
+6. Render `--preview`, cek beberapa frame dan level audio, lalu render final. Kirim `.mp4` + `.srt` ke user, plus judul/deskripsi/tag (Langkah 6).
 7. Video panjang (> 3 menit): render per bagian dulu (`--from/--to`) biar cepat ketahuan salahnya.
+8. User minta tampilan **nyata/realistis**: ikuti bagian "Seperti nyata" di `references/sinematik.md` (gambar AI per scene + `subjectImage` + `image`). Tanpa gambar AI, jelaskan bahwa hasilnya bergaya ilustrasi sinematik.
 
 ## Mode B: Paket produksi
 Satu dokumen (artifact dokumen kalau tersedia, kalau nggak Markdown):
@@ -109,6 +120,7 @@ Video panjang dikerjain bertahap: outline → (konfirmasi singkat kalau user ada
 
 ## Checklist akhir
 - [ ] Hook ≤ 3 dtk (Shorts) / ≤ 10 dtk (long-form)
+- [ ] Mode A: kamera selalu bergerak, ada kedalaman, `mood` + `ambience` aktif, teks kinetik di posisi aman (`references/sinematik.md`)
 - [ ] Orientasi & durasi sesuai platform yang diminta
 - [ ] Fakta bersumber, sumber ada di deskripsi
 - [ ] Caption/subtitle benar dan nggak nutup visual penting

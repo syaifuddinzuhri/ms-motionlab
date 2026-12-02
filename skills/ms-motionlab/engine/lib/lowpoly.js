@@ -9,13 +9,25 @@ export { THREE };
 const flat = (color, extra = {}) => new THREE.MeshStandardMaterial({ color, flatShading: true, roughness: 0.9, metalness: 0, ...extra });
 
 // ---------- stage ----------
-export function createStage({ width, height, sky = "#cfd8e3", fog = true, fogNear = 40, fogFar = 160, sun = [30, 50, 20], shadows = true, pixelRatio = 1 } = {}) {
+// Suasana cahaya siap pakai: warna langit/kabut, cahaya matahari & pantulan tanah, exposure
+export const LIGHT_MOODS = {
+  siang: { sky: "#cfd8e3", sunColor: "#fff4e0", sunI: 2.2, hemiSky: "#ffffff", hemiGround: "#7a9a5a", hemiI: 1.1, exposure: 1.05 },
+  pagi: { sky: "#f3d9b8", sunColor: "#ffd9a8", sunI: 2.0, hemiSky: "#ffe9d0", hemiGround: "#6f8a55", hemiI: 1.0, exposure: 1.05, sun: [40, 18, 30] },
+  senja: { sky: "#e89a6a", sunColor: "#ff9a55", sunI: 2.4, hemiSky: "#ffb68a", hemiGround: "#4a3a5a", hemiI: 0.8, exposure: 1.0, sun: [-40, 12, -20] },
+  malam: { sky: "#0e1630", sunColor: "#9db4ff", sunI: 0.9, hemiSky: "#3a4c80", hemiGround: "#0c1020", hemiI: 0.55, exposure: 1.1, sun: [-20, 40, 10] },
+  horor: { sky: "#1a2224", sunColor: "#b8d0c8", sunI: 0.7, hemiSky: "#3c4a48", hemiGround: "#0e1212", hemiI: 0.5, exposure: 1.0, fogNear: 15, fogFar: 90, sun: [-25, 30, -10] },
+  mendung: { sky: "#9aa3ad", sunColor: "#e6e9ee", sunI: 1.1, hemiSky: "#c9d0d8", hemiGround: "#5a6350", hemiI: 1.0, exposure: 1.0 },
+};
+
+export function createStage({ width, height, mood, sky, fog = true, fogNear, fogFar, sun, shadows = true, pixelRatio = 1 } = {}) {
+  const LM = LIGHT_MOODS[mood] || LIGHT_MOODS.siang;
+  sky = sky || LM.sky; fogNear = fogNear ?? LM.fogNear ?? 40; fogFar = fogFar ?? LM.fogFar ?? 160; sun = sun || LM.sun || [30, 50, 20];
   const renderer = new THREE.WebGLRenderer({ antialias: true, preserveDrawingBuffer: true });
   renderer.setPixelRatio(pixelRatio);
   renderer.setSize(width, height);
   renderer.outputColorSpace = THREE.SRGBColorSpace;
   renderer.toneMapping = THREE.ACESFilmicToneMapping;
-  renderer.toneMappingExposure = 1.05;
+  renderer.toneMappingExposure = LM.exposure;
   renderer.shadowMap.enabled = shadows;
   renderer.shadowMap.type = THREE.PCFSoftShadowMap;
   document.body.style.margin = "0";
@@ -29,9 +41,9 @@ export function createStage({ width, height, sky = "#cfd8e3", fog = true, fogNea
   const camera = new THREE.PerspectiveCamera(45, width / height, 0.1, 500);
   camera.position.set(0, 8, 20);
 
-  const hemi = new THREE.HemisphereLight("#ffffff", "#7a9a5a", 1.1);
+  const hemi = new THREE.HemisphereLight(LM.hemiSky, LM.hemiGround, LM.hemiI);
   scene.add(hemi);
-  const dir = new THREE.DirectionalLight("#fff4e0", 2.2);
+  const dir = new THREE.DirectionalLight(LM.sunColor, LM.sunI);
   dir.position.set(...sun);
   dir.castShadow = shadows;
   dir.shadow.mapSize.set(2048, 2048);
@@ -362,6 +374,14 @@ export function cameraPath(camera, keys, t) {
   camera.position.set(...pos);
   camera.lookAt(...look);
   if (keys[0].fov !== undefined) { camera.fov = keyframes(keys.map((k) => ({ t: k.t, v: k.fov ?? 45, ease: k.ease })), t); camera.updateProjectionMatrix(); }
+}
+
+// Goyangan kamera handheld (panggil SETELAH cameraPath/orbit). amount 0..1
+export function handheld(camera, t, amount = 0.3, seed = 1) {
+  const w = (f, s) => Math.sin(t * f + s) * 0.6 + Math.sin(t * f * 2.3 + s * 1.7) * 0.4;
+  camera.position.x += w(0.9, seed) * 0.06 * amount;
+  camera.position.y += w(0.7, seed + 3) * 0.05 * amount;
+  camera.rotation.z += w(0.5, seed + 7) * 0.01 * amount;
 }
 
 // Orbit sederhana mengelilingi target

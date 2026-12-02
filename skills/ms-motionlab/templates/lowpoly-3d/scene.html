@@ -17,14 +17,17 @@
 <script type="module">
 import * as L from "/_engine/lib/lowpoly.js";
 import { ease, clamp, keyframes, inOut, seeded } from "/_engine/lib/anim.js";
+import { createFX } from "/_engine/lib/fx.js";
 const { THREE } = L;
 
-let S, kades, posts = [], roof, clouds = [];
+let S, fx, kades, posts = [], roof, clouds = [];
 
 window.video = {
   async setup({ config, width, height }) {
     document.getElementById("badge").textContent = config.hud?.badge || "";
-    S = L.createStage({ width, height, sky: "#c9d3df", fogNear: 60, fogFar: 220 });
+    S = L.createStage({ width, height, mood: config.lightMood || "siang", sky: "#c9d3df", fogNear: 60, fogFar: 220 });
+    // lapisan film: grade warna, grain halus, vignette, bokeh, transisi (lihat lib/fx.js)
+    fx = createFX({ mood: config.mood || "hangat", target: S.renderer.domElement, ...(config.fx || {}) });
     const { scene } = S;
     scene.add(L.terrain({ size: 400, segments: 110, amp: 1.4 }));
     scene.add(L.ground({ radius: 9 }));
@@ -94,6 +97,8 @@ window.video = {
       L.cameraPath(cam, [{ t: 0, pos: [0, 12, 26], look: [0, 1, 0] }, { t: sc.duration, pos: [0, 30, 72], look: [0, 0, 0], ease: "inOutQuad" }], local);
       L.pose(kades, t, { wave: 1 });
     }
+    L.handheld(cam, t, sc.data.shake ?? 0.35);   // kamera tidak pernah kaku
+    fx.frame(t, ctx);
     S.render();
   },
 };

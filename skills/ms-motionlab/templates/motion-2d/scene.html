@@ -28,19 +28,23 @@
 <div id="stage"></div>
 <script type="module">
 import { ease, clamp, inOut, lerp, wobble } from "/_engine/lib/anim.js";
+import { createFX } from "/_engine/lib/fx.js";
+import { textBlock, animateText, PRESETS_BY_MOOD } from "/_engine/lib/kinetic.js";
 const $ = (s) => document.querySelector(s);
 const stage = $("#stage");
-let blobs = [], built = -1, cfg;
+let blobs = [], built = -1, cfg, fx, titleEl = null, titleStyle = "rise";
 
 function build(sc) {
   const d = sc.data, el = [];
-  stage.innerHTML = "";
+  stage.innerHTML = ""; titleEl = null;
+  const list = PRESETS_BY_MOOD[cfg.mood] || PRESETS_BY_MOOD.sains;
+  titleStyle = d.textStyle || list[sc.index % list.length];
   const add = (cls, html) => { const e = document.createElement("div"); e.className = cls; e.innerHTML = html; stage.appendChild(e); el.push(e); return e; };
   if (d.emoji) add("emoji", d.emoji);
   if (d.kicker) add("kicker", d.kicker);
   if (d.layout === "stat") { add("stat", "0"); if (d.label) add("subtitle", d.label); }
   else {
-    if (d.title) add("title", d.title);
+    if (d.title) { titleEl = textBlock(stage, d.title, { cls: "title", by: "word" }); el.push(titleEl); }
     if (d.subtitle) add("subtitle", d.subtitle);
   }
   if (d.layout === "bullets") { const box = add("items", ""); (d.items || []).forEach((it) => { const i = document.createElement("div"); i.className = "item"; i.textContent = it; box.appendChild(i); }); }
@@ -54,6 +58,7 @@ window.video = {
     cfg = config;
     const th = config.theme || {};
     for (const [k, v] of Object.entries(th)) document.documentElement.style.setProperty("--" + k, v);
+    fx = createFX({ mood: config.mood || "sains", target: $("#bg"), ...(config.fx || {}) });
     for (let i = 0; i < 4; i++) { const b = document.createElement("div"); b.className = "blob"; $("#bg").appendChild(b); blobs.push(b); }
   },
   frame(t, ctx) {
@@ -75,7 +80,10 @@ window.video = {
     $("#img").style.transform = `scale(${z}) translate(${(d.panX ?? -1) * local * 0.4}%, ${(d.panY ?? 0) * local * 0.4}%)`;
     // elemen masuk berurutan (stagger) + keluar bareng
     const kids = [...stage.children];
+    fx.frame(t, ctx);
+    if (titleEl) animateText(titleEl, titleStyle, local, dur, { delay: 0.15 });
     kids.forEach((e, i) => {
+      if (e === titleEl) return;   // judul dianimasikan per kata oleh kinetic.js
       const p = clamp((local - 0.12 - i * 0.18) / 0.55);
       const out = clamp((dur - local) / 0.35);
       const k = ease.outBack(p) * ease.inOutQuad(out);

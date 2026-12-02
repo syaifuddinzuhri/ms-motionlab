@@ -3,7 +3,7 @@
 Studio video AI untuk Claude. Bikin video YouTube, Shorts, TikTok, dan Reels, genre apa pun (edukasi, sains, sejarah, fakta unik, animasi serial 3D, tutorial, review, horor, iklan, anak), bahasa apa pun, **portrait atau landscape sesuai prompt**.
 
 Dua mode:
-- **Render MP4 langsung**: animasi 3D low-poly berkarakter atau motion graphic 2D, plus narasi TTS gratis, caption karaoke, musik dengan ducking, SFX, dan file `.srt`.
+- **Render MP4 langsung**: cerita sinematik 2.5D (horor, misteri, drama, dokumenter), animasi 3D low-poly berkarakter, atau motion graphic 2D. Sudah termasuk kamera bergerak, efek film per suasana (grade, kabut, partikel, grain), teks kinetik, transisi, narasi TTS gratis, caption karaoke, audio suasana + SFX otomatis, dan file `.srt`.
 - **Paket produksi**: riset, naskah ber-hook, storyboard, prompt gambar & video AI (Midjourney, Veo, Kling, dll.), voice-over, panduan edit, judul, SEO, thumbnail.
 
 ## Install
@@ -50,10 +50,12 @@ hooks/hooks.json           SessionStart: siapkan engine otomatis
 scripts/ensure-engine.sh   install/link dependensi engine (sekali per versi)
 skills/ms-motionlab/
   SKILL.md                 alur utama + aturan konten
-  references/              render-engine, genre-presets, prompt-gambar-video,
+  references/              sinematik, render-engine, genre-presets, prompt-gambar-video,
                            editing-audio-retensi, genre-horor-mitos-nusantara
-  engine/                  render.mjs + lib/anim.js + lib/lowpoly.js (Three.js)
+  engine/                  render.mjs + lib/anim.js, fx.js (efek film), kinetic.js (teks),
+                           lowpoly.js (Three.js)
   templates/
+    cinematic-2d/          cerita sinematik berlapis (contoh: Shorts horor Sandekala)
     lowpoly-3d/            contoh animasi serial 3D (karakter, desa, kamera)
     motion-2d/             contoh explainer edukasi (judul, poin, angka, gambar)
 ```
@@ -63,5 +65,6 @@ skills/ms-motionlab/
 - *"render Shorts portrait 40 detik: 3 fakta unik Gunung Bromo"*
 - *"bikin animasi 3D low-poly serial harian kayak video desa ini, episode 2"*
 - *"video penjelasan blockchain bahasa Inggris buat penonton global"*
+- *"render Shorts horor 50 detik tentang wewe gombel"* (suasana, kamera, efek, dan audio otomatis)
 - *"paket produksi video horor sandekala, prompt buat Kling"*
 - *"judul sama thumbnail aja buat video sejarah Majapahit"*

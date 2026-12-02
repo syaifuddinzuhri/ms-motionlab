@@ -2,6 +2,9 @@
 
 Dipakai kalau topiknya horor, mitos, cerita rakyat, hantu lokal, pamali, atau kisah "katanya nyata" dari Jawa/Sunda/Nusantara (sandekala, wewe gombel, kuntilanak, genderuwo, banaspati, kalong wewe, pesugihan, dll.). Ikuti alur utama di `SKILL.md`; file ini cuma nambah/ganti bagian yang khusus horor.
 
+## Render langsung (mode A)
+Pakai template `cinematic-2d` dengan `"mood": "horor"`, `"ambience": "horor"` (atau `malam`/`hujan`), `"autoSfx": true`, narasi `rate` −6%, `pitch` −4Hz, `padding` 0.45. Contoh lengkap: `templates/cinematic-2d/video.json` (Shorts Sandekala). Sosok gaib: `subject: "sosok"` dengan `reveal` (detik munculnya), dan cukup tampil penuh di klimaks. Kejutan: `transition: "flash"` + `lightning`. Momen hening: scene pendek `move: "handheld"`, `shake` 0.6, teks `blur`.
+
 ## Brief default
 | Item | Default |
 |---|---|

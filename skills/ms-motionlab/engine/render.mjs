@@ -173,6 +173,58 @@ const CAPTION_CSS = (c, W, H) => `
 #__cap .w.on{color:${c.highlight};${c.pop ? "transform:scale(1.08);" : ""}}
 `;
 
+// ---------- audio sintetis (tanpa file): ambience suasana + SFX ----------
+// Semua dibuat ffmpeg dari rumus, jadi bebas royalti dan selalu tersedia.
+const E = (x) => x.replace(/,/g, "\\,");   // escape koma di dalam ekspresi filtergraph
+const SFX_SYNTH = {
+  whoosh: { d: 0.9, g: `anoisesrc=d=0.9:c=pink:a=0.9:r=48000,highpass=f=300,lowpass=f=5200,afade=t=in:d=0.5:curve=exp,afade=t=out:st=0.5:d=0.4` },
+  "whoosh-soft": { d: 1.3, g: `anoisesrc=d=1.3:c=brown:a=0.9:r=48000,lowpass=f=1600,afade=t=in:d=0.7,afade=t=out:st=0.7:d=0.6` },
+  hit: { d: 2.2, g: `aevalsrc=exprs=${E("0.9*sin(2*PI*(42+40*exp(-8*t))*t)*exp(-2.2*t)+0.25*(random(0)*2-1)*exp(-18*t)")}:d=2.2:s=48000,lowpass=f=1800` },
+  boom: { d: 2.5, g: `aevalsrc=exprs=${E("0.95*sin(2*PI*(38+30*exp(-5*t))*t)*exp(-1.8*t)")}:d=2.5:s=48000` },
+  riser: { d: 2.5, g: `aevalsrc=exprs=${E("0.35*sin(2*PI*(120*t+90*t*t))*(t/2.5)+0.25*(random(0)*2-1)*(t/2.5)^2")}:d=2.5:s=48000,highpass=f=150,afade=t=out:st=2.35:d=0.15` },
+  heartbeat: { d: 1.1, g: `aevalsrc=exprs=${E("0.9*sin(2*PI*48*t)*(exp(-28*t)+0.75*exp(-28*max(0,t-0.28))*gte(t,0.28))")}:d=1.1:s=48000,lowpass=f=400` },
+  ding: { d: 1.4, g: `aevalsrc=exprs=${E("0.5*sin(2*PI*1318.5*t)*exp(-4*t)+0.22*sin(2*PI*2637*t)*exp(-7*t)")}:d=1.4:s=48000` },
+  pop: { d: 0.25, g: `aevalsrc=exprs=${E("0.7*sin(2*PI*(900-2400*t)*t)*exp(-30*t)")}:d=0.25:s=48000` },
+  thunder: { d: 4, g: `anoisesrc=d=4:c=brown:a=1:r=48000,lowpass=f=420,volume=2.2,afade=t=in:d=0.04,afade=t=out:st=0.4:d=3.6:curve=exp` },
+};
+const AMBIENCE = {
+  drone: (D) => [`aevalsrc=exprs=${E("0.22*sin(2*PI*55*t)*(0.75+0.25*sin(2*PI*0.06*t))+0.15*sin(2*PI*82.41*t+0.8*sin(2*PI*0.09*t))+0.06*sin(2*PI*110*t)*(0.5+0.5*sin(2*PI*0.13*t))")}:d=${D}:s=48000,lowpass=f=800`],
+  horor: (D) => [
+    `aevalsrc=exprs=${E("0.2*sin(2*PI*55*t)+0.12*sin(2*PI*58.27*t)*(0.6+0.4*sin(2*PI*0.05*t))+0.05*sin(2*PI*233.08*t)*(0.5+0.5*sin(2*PI*0.11*t))")}:d=${D}:s=48000,lowpass=f=900`,
+    `anoisesrc=d=${D}:c=brown:a=0.6:r=48000,lowpass=f=550,tremolo=f=0.13:d=0.8`],
+  angin: (D) => [`anoisesrc=d=${D}:c=brown:a=0.9:r=48000,lowpass=f=700,tremolo=f=0.11:d=0.85`, `anoisesrc=d=${D}:c=pink:a=0.12:r=48000,highpass=f=2500,tremolo=f=0.17:d=0.9`],
+  hujan: (D) => [`anoisesrc=d=${D}:c=white:a=0.28:r=48000,highpass=f=900,lowpass=f=7500`, `anoisesrc=d=${D}:c=brown:a=0.5:r=48000,lowpass=f=260`],
+  malam: (D) => [
+    `aevalsrc=exprs=${E("0.08*sin(2*PI*4300*t)*gt(sin(2*PI*30*t),0.2)*gt(sin(2*PI*0.85*t),-0.1)+0.05*sin(2*PI*3900*t)*gt(sin(2*PI*26*t+1),0.3)*gt(sin(2*PI*0.6*t+2),0)")}:d=${D}:s=48000`,
+    `anoisesrc=d=${D}:c=brown:a=0.35:r=48000,lowpass=f=400,tremolo=f=0.1:d=0.7`],
+  hangat: (D) => [`aevalsrc=exprs=${E("0.09*(sin(2*PI*220*t)+sin(2*PI*277.18*t)+sin(2*PI*329.63*t)+0.5*sin(2*PI*440.5*t))*(0.7+0.3*sin(2*PI*0.1*t))")}:d=${D}:s=48000,lowpass=f=1400`],
+  sains: (D) => [`aevalsrc=exprs=${E("0.07*(sin(2*PI*261.63*t)+sin(2*PI*392*t)+0.6*sin(2*PI*523.25*t))*(0.7+0.3*sin(2*PI*0.25*t))+0.04*sin(2*PI*1046.5*t)*exp(-9*mod(t,0.5))")}:d=${D}:s=48000,lowpass=f=3000`],
+  epik: (D) => [`aevalsrc=exprs=${E("0.2*sin(2*PI*41.2*t)+0.12*sin(2*PI*61.74*t)+0.35*sin(2*PI*55*t)*exp(-5*mod(t,0.857))")}:d=${D}:s=48000,lowpass=f=1000`],
+  dokumenter: (D) => [`aevalsrc=exprs=${E("0.07*(sin(2*PI*220*t)+sin(2*PI*261.63*t)+sin(2*PI*329.63*t))*(0.7+0.3*sin(2*PI*0.08*t))")}:d=${D}:s=48000,lowpass=f=1100`],
+};
+const AMB_VOL = { drone: 0.25, horor: 0.28, angin: 0.2, hujan: 0.22, malam: 0.3, hangat: 0.18, sains: 0.16, epik: 0.24, dokumenter: 0.15 };
+// transisi bawaan suasana (harus sama dengan MOODS di lib/fx.js) → SFX otomatis
+const MOOD_TRANS = { horor: "dip", misteri: "blur", malam: "fade", hujan: "dip", epik: "zoom", hangat: "fade", dokumenter: "fade", sains: "zoom", ceria: "whip", none: "cut" };
+
+function synthSfx(name, dir) {
+  const def = SFX_SYNTH[name];
+  if (!def) die(`SFX sintetis "${name}" nggak ada. Pilihan: ${Object.keys(SFX_SYNTH).join(", ")}`);
+  const out = path.join(dir, `sfx-${name}.wav`);
+  if (!fs.existsSync(out)) runFfmpeg(["-filter_complex", `${def.g},aformat=channel_layouts=stereo[o]`, "-map", "[o]", "-ar", "48000", out], `sfx ${name}`);
+  return out;
+}
+function synthAmbience(type, D, dir) {
+  const make = AMBIENCE[type];
+  if (!make) die(`ambience "${type}" nggak ada. Pilihan: ${Object.keys(AMBIENCE).join(", ")}`);
+  const out = path.join(dir, `amb-${type}-${D.toFixed(2)}.wav`);
+  if (fs.existsSync(out)) return out;
+  const srcs = make(D.toFixed(2));
+  const g = srcs.map((s, i) => `${s},aformat=channel_layouts=stereo[s${i}]`).join(";") +
+    `;${srcs.map((_, i) => `[s${i}]`).join("")}${srcs.length > 1 ? `amix=inputs=${srcs.length}:normalize=0,` : "anull,"}afade=t=in:d=2,afade=t=out:st=${Math.max(0, D - 2).toFixed(2)}:d=2[o]`;
+  runFfmpeg(["-filter_complex", g, "-map", "[o]", "-ar", "48000", out], `ambience ${type}`);
+  return out;
+}
+
 // ---------- main ----------
 async function listVoices(locale) {
   const { MsEdgeTTS } = await import("msedge-tts");
@@ -352,7 +404,21 @@ async function main() {
   segs.filter(Boolean).forEach((s) => fs.rmSync(s, { force: true }));
 
 
-  // 4) Mix audio: narasi + SFX + musik (ducking) → loudness −14 LUFS
+  // 4) Mix audio: narasi + SFX + musik/ambience (ducking) → loudness −14 LUFS
+  const synthDir = path.join(workDir, "synth");
+  fs.mkdirSync(synthDir, { recursive: true });
+  // SFX transisi otomatis sesuai jenis transisi tiap scene ("autoSfx": true)
+  if (cfg.autoSfx) {
+    const moodT = MOOD_TRANS[cfg.mood] || "fade";
+    const dark = ["horor", "misteri", "hujan", "malam"].includes(cfg.mood);
+    scenes.forEach((s, i) => {
+      if (i === 0) return;
+      const tr = s.data.transition || moodT;
+      const name = { dip: dark ? "hit" : "whoosh-soft", flash: "hit", zoom: "whoosh", whip: "whoosh", blur: "whoosh-soft" }[tr];
+      if (name) s.sfx.push({ synth: name, at: name.startsWith("whoosh") ? -0.35 : 0.02, volume: name === "hit" ? 0.55 : 0.4 });
+    });
+  }
+  scenes.forEach((s) => { if (s.data.lightning) s.sfx.push({ synth: "thunder", at: (s.data.lightningAt ?? 0.3) + 0.15, volume: 0.7 }); });
   const inputs = [], filters = [], voiceLabels = [];
   let idx = 1;
   const addInput = (file, extra = []) => { inputs.push(...extra, "-i", file); return idx++; };
@@ -363,28 +429,39 @@ async function main() {
       filters.push(`[${i}:a]aresample=48000,aformat=channel_layouts=stereo,adelay=${ms}|${ms}[v${i}]`); voiceLabels.push(`[v${i}]`);
     }
     for (const fx of s.sfx) {
-      const i = addInput(path.resolve(projectDir, fx.file));
-      const ms = Math.max(0, Math.round((s.start + (fx.at || 0) - from) * 1000));
+      const at = s.start + (fx.at || 0) - from;
+      if (at < -0.5 || at > to - from) continue;
+      const i = addInput(fx.synth ? synthSfx(fx.synth, synthDir) : path.resolve(projectDir, fx.file));
+      const ms = Math.max(0, Math.round(at * 1000));
       filters.push(`[${i}:a]aresample=48000,aformat=channel_layouts=stereo,volume=${fx.volume ?? 0.8},adelay=${ms}|${ms}[v${i}]`); voiceLabels.push(`[v${i}]`);
     }
   }
   const out = path.resolve(args.out || path.join(projectDir, `${cfg.output || "video"}${preview ? "-preview" : ""}.mp4`));
   const dur = (to - from).toFixed(3);
-  const music = cfg.music && cfg.music.file ? path.resolve(projectDir, cfg.music.file) : null;
-  if (!voiceLabels.length && !music) {
+  // bed = musik dan/atau ambience sintetis, keduanya mengecil otomatis saat ada narasi
+  const beds = [];
+  if (cfg.music && cfg.music.file) beds.push({ file: path.resolve(projectDir, cfg.music.file), volume: cfg.music.volume ?? 0.18, loop: true, duck: cfg.music.duck !== false });
+  if (cfg.ambience) {
+    const a = typeof cfg.ambience === "string" ? { type: cfg.ambience } : cfg.ambience;
+    beds.push({ file: synthAmbience(a.type, total, synthDir), volume: a.volume ?? AMB_VOL[a.type] ?? 0.4, trim: from, duck: a.duck !== false });
+  }
+  if (!voiceLabels.length && !beds.length) {
     fs.copyFileSync(silent, out);
   } else {
     const mixParts = [];
-    if (voiceLabels.length) { filters.push(`${voiceLabels.join("")}amix=inputs=${voiceLabels.length}:normalize=0:dropout_transition=0[voice]`); }
-    if (music) {
-      const i = addInput(music, ["-stream_loop", "-1"]);
-      const mv = cfg.music.volume ?? 0.18;
-      const fadeOut = Math.max(0, (to - from) - 2.5).toFixed(2);
-      filters.push(`[${i}:a]aresample=48000,aformat=channel_layouts=stereo,atrim=0:${dur},volume=${mv},afade=t=in:d=1.2,afade=t=out:st=${fadeOut}:d=2.5[mus]`);
-      if (voiceLabels.length && cfg.music.duck !== false) {
-        filters.push(`[voice]asplit=2[vo][sc]`, `[mus][sc]sidechaincompress=threshold=0.04:ratio=6:attack=20:release=350[duck]`);
+    if (voiceLabels.length) filters.push(`${voiceLabels.join("")}amix=inputs=${voiceLabels.length}:normalize=0:dropout_transition=0[voice]`);
+    const fadeOut = Math.max(0, (to - from) - 2.5).toFixed(2);
+    const bedLabels = beds.map((b, k) => {
+      const i = addInput(b.file, b.loop ? ["-stream_loop", "-1"] : []);
+      filters.push(`[${i}:a]aresample=48000,aformat=channel_layouts=stereo,atrim=${b.trim ? b.trim.toFixed(3) : 0}:${((b.trim || 0) + (to - from)).toFixed(3)},asetpts=PTS-STARTPTS,volume=${b.volume},afade=t=in:d=1.2,afade=t=out:st=${fadeOut}:d=2.5[bed${k}]`);
+      return `[bed${k}]`;
+    });
+    if (bedLabels.length) {
+      filters.push(bedLabels.length > 1 ? `${bedLabels.join("")}amix=inputs=${bedLabels.length}:normalize=0[beds]` : `${bedLabels[0]}anull[beds]`);
+      if (voiceLabels.length && beds.some((b) => b.duck)) {
+        filters.push(`[voice]asplit=2[vo][sc]`, `[beds][sc]sidechaincompress=threshold=0.04:ratio=5:attack=20:release=400[duck]`);
         mixParts.push("[vo]", "[duck]");
-      } else mixParts.push(voiceLabels.length ? "[voice]" : "", "[mus]");
+      } else mixParts.push(voiceLabels.length ? "[voice]" : "", "[beds]");
     } else mixParts.push("[voice]");
     const parts = mixParts.filter(Boolean);
     filters.push(`${parts.join("")}${parts.length > 1 ? `amix=inputs=${parts.length}:normalize=0:dropout_transition=0,` : ""}apad,atrim=0:${dur},loudnorm=I=-14:TP=-1.5:LRA=11[aout]`);

@@ -16,6 +16,7 @@ Kalau render gagal karena modul nggak ketemu, tunggu sebentar (install backgroun
 1. Salin template ke folder kerja user (jangan render di dalam folder skill):
    - `templates/lowpoly-3d` → animasi 3D low-poly berkarakter (serial cerita, edukasi bertokoh, dunia kecil)
    - `templates/motion-2d` → motion graphic/explainer/listicle/kuis/slideshow gambar AI
+   - `templates/cinematic-2d` → cerita sinematik 2.5D (horor, misteri, drama, sejarah, dokumenter): lokasi berlapis parallax, tokoh, sosok, gambar AI
 2. Edit `video.json` (naskah per scene) dan `scene.html` (visual) sesuai brief.
 3. Cek still dulu (murah): `node <engine>/render.mjs <proyek> --preview --still 2,8,15` → lihat PNG-nya pakai Read. Perbaiki komposisi, caption ketutup, objek kepotong.
 4. Preview cepat (½ resolusi, 15 fps): `node <engine>/render.mjs <proyek> --preview`
@@ -43,6 +44,11 @@ Daftar suara: `node <engine>/render.mjs voices id-ID` (ganti locale sesuai bahas
     "color": "#fff", "highlight": "#ffd400", "stroke": true, "box": null, "uppercase": false, "karaoke": true
   },
   "music": { "file": "music.mp3", "volume": 0.18, "duck": true },   // otomatis mengecil saat ada narasi
+  "mood": "horor",                  // preset efek film (lib/fx.js): horor|misteri|malam|hujan|epik|hangat|dokumenter|sains|ceria|none
+  "fx": { "grain": 0.05 },          // opsional: timpa sebagian preset mood
+  "ambience": "horor",              // audio suasana sintetis: horor|malam|angin|hujan|drone|hangat|sains|epik|dokumenter
+                                    //   atau { "type": "hujan", "volume": 0.2, "duck": true }
+  "autoSfx": true,                  // whoosh/hit otomatis di tiap transisi + petir di scene "lightning"
   "scenes": [
     {
       "id": "hook",
@@ -52,7 +58,8 @@ Daftar suara: `node <engine>/render.mjs voices id-ID` (ganti locale sesuai bahas
       "voice": "en-US-AvaNeural",   // opsional: suara beda per scene (dialog 2 tokoh)
       "duration": 4,                // opsional: paksa durasi; default = panjang narasi + padding
       "minDuration": 1.5,
-      "sfx": [{ "file": "sfx/whoosh.mp3", "at": 0.1, "volume": 0.8 }],
+      "sfx": [{ "file": "sfx/whoosh.mp3", "at": 0.1, "volume": 0.8 },
+              { "synth": "heartbeat", "at": 1.2 }],   // sintetis: whoosh|whoosh-soft|hit|boom|riser|heartbeat|ding|pop|thunder
       "data": { }                   // bebas, diteruskan ke scene.html (shot, judul, gambar, dll.)
     }
   ]
@@ -82,8 +89,35 @@ Aturan wajib:
 **`lowpoly.js`** (Three.js): `createStage`, `terrain`, `ground`, `path`, `tree`, `pine`, `mountain`, `cloud`, `rock`, `scatter`, `house`, `post`, `fence`, `signboard(text)`, `textTexture`, `character({skin, shirt, pants, hat:'peci'|'cap'|'hijab'|'hair'|'none', mustache, sarong, scale})`, `pose(ch, t, {talk, wave, point, hammer, walk, lookX})`, `cameraPath(camera, keys, t)`, `orbit`, `buildIn(obj, p)`.
 Butuh objek lain? Susun dari primitif Three.js (Box/Cylinder/Cone/Icosahedron + `flatShading`) atau muat model `.glb` gratis (Poly Pizza, Kenney — cek lisensi) dengan `GLTFLoader` dari `/_engine/node_modules/three/examples/jsm/loaders/GLTFLoader.js`.
 
+**`fx.js`** (efek film, untuk template apa pun termasuk Three.js): `createFX({ mood, target })` → `fx.frame(t, ctx)` mengurus color grade, grain, vignette, kabut, partikel (`dust`, `embers`, `rain`, `snow`, `ash`, `fireflies`, `bokeh`, `dots`), kedip cahaya, petir, light leak, letterbox, transisi `dip`/`flash`/`blur`, buka dari hitam dan tutup ke hitam. Mengembalikan `{ shake }` untuk kamera. Helper: `cameraMove(move, local, dur, {zoom})`, `shake(t, amount)`, `flickerAt(t, strength)`, `MOODS`, `MOVES`.
+Urutan lapisan (z-index): scene < 20 kabut < 30 partikel < 40 tint < **50 teks kamu** < 60 vignette < 70 grain < 80 letterbox < 90 transisi < caption.
+
+**`kinetic.js`** (teks): `textBlock(parent, text, {cls, by:'word'|'char'})`, `animateText(el, preset, local, dur, {delay})` dengan preset `rise|mask|blur|punch|slide|scale|type|glitch|fade` (masuk bertahap + keluar halus otomatis), `place(box, position)` posisi aman `upper|center|top|lower-third|left|right|top-left|bottom-left`, `PRESETS_BY_MOOD`.
+
+**`lowpoly.js`** tambahan: `createStage({ mood: 'siang'|'pagi'|'senja'|'malam'|'horor'|'mendung' })` untuk suasana cahaya, `handheld(camera, t, amount)` setelah `cameraPath`.
+
+## Template cinematic-2d (data per scene)
+```jsonc
+"data": {
+  "set": "desa",            // desa|sawah|hutan|bambu|kota|gunung|laut|jalan|ruang
+  "time": "senja",          // senja|malam|siang|subuh|mendung
+  "shot": "medium",         // wide|medium|close (zoom otomatis ke subjek)
+  "move": "push-in",        // gerak kamera; kosong = bergiliran sesuai mood
+  "transition": "dip",      // fade|dip|flash|blur|zoom|whip|cut; kosong = ikut mood
+  "subject": "anak",        // anak|orang|sosok|none (+ subjectX -1..1, subjectColor "#7a1f1f", reveal detik munculnya sosok)
+  "landmark": "beringin",   // pohon besar ikonik (+ landmarkX)
+  "fg": "grass",            // latar depan: grass|branches|none (default sesuai lokasi)
+  "image": "img/03.jpg",    // opsional: latar gambar AI (lokasi prosedural diganti)
+  "subjectImage": "img/raka.png", // opsional: tokoh PNG transparan sebagai lapisan parallax
+  "shake": 0.6, "flicker": 0.3, "lightning": true, "lightningAt": 0.2, "fog": 1,
+  "text": { "kicker": "MITOS SUNDA", "title": "Sandekala", "sub": "…", "rule": true,
+            "value": 2329, "prefix": "", "suffix": " m", "items": ["…"],
+            "style": "blur", "position": "center", "hold": 3 }
+}
+```
+
 ## Memakai gambar/klip dari tool AI
-Generate gambar per scene (Midjourney/Imagen/Ideogram), simpan di `proyek/img/`, isi `data.image` di layout `image` template `motion-2d` → otomatis Ken Burns (zoom/pan pelan). Ini cara cepat bikin video cerita/dokumenter/horor bergambar dengan narasi + caption.
+Generate gambar per scene (Midjourney/Imagen/Ideogram), simpan di `proyek/img/`. Untuk cerita: template `cinematic-2d` dengan `data.image` (latar) + `data.subjectImage` (tokoh PNG transparan) → gerak kamera 2.5D, kabut, partikel, grade, transisi di atasnya. Untuk explainer: `data.image` di `motion-2d` → Ken Burns.
 
 ## Checklist QA sebelum kirim
 - [ ] Still di 3–5 titik dicek: subjek kelihatan, nggak kepotong, caption nggak nutup wajah/teks

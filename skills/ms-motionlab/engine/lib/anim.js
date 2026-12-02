@@ -8,6 +8,10 @@ export const remap = (x, a, b, c, d, ease = ease.linear) => lerp(c, d, ease(invL
 
 export const ease = {
   linear: (t) => t,
+  inOutSine: (t) => 0.5 - Math.cos(Math.PI * t) / 2,
+  outSine: (t) => Math.sin((t * Math.PI) / 2),
+  outQuart: (t) => 1 - Math.pow(1 - t, 4),
+  inOutQuart: (t) => (t < 0.5 ? 8 * t ** 4 : 1 - Math.pow(-2 * t + 2, 4) / 2),
   inQuad: (t) => t * t,
   outQuad: (t) => 1 - (1 - t) * (1 - t),
   inOutQuad: (t) => (t < 0.5 ? 2 * t * t : 1 - Math.pow(-2 * t + 2, 2) / 2),
