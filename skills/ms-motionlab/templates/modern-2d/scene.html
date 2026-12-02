@@ -2,7 +2,8 @@
 <html>
 <head>
 <meta charset="utf-8">
-<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@500;600;700;800&family=Anton&display=swap" rel="stylesheet">
+<script type="importmap">{ "imports": { "three": "/_engine/node_modules/three/build/three.module.js", "three/addons/": "/_engine/node_modules/three/examples/jsm/" } }</script>
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@500;600;700;800&family=Anton&family=Kaushan+Script&display=swap" rel="stylesheet">
 <style>
   :root{--font:'Plus Jakarta Sans'}
   html,body{margin:0;width:100vw;height:100vh;overflow:hidden;background:var(--bg1);font-family:var(--font),system-ui,sans-serif;color:var(--text)}
@@ -56,10 +57,35 @@
   .bubble::after{content:"";position:absolute;bottom:3vmin;width:0;height:0;border:2.2vmin solid transparent}
   .bubble.from-left::after{left:-4vmin;border-right:2.6vmin solid #fff}
   .bubble.from-right::after{right:-4vmin;border-left:2.6vmin solid #fff}
+  /* klip video + overlay (talking-head, B-roll) */
+  #clip{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;display:none}
+  #clipShade,#g3d{position:absolute;inset:0;pointer-events:none}
+  /* ruang untuk objek 3D: teks bergeser menjauhi posisi objek */
+  #stage.g3-right{padding-right:50vw;align-items:flex-start;text-align:left}
+  #stage.g3-left{padding-left:50vw;align-items:flex-start;text-align:left}
+  #stage.g3-upper{padding-top:52vh}
+  #stage.g3-lower{padding-bottom:58vh}
+  #ovl{position:absolute;inset:0;pointer-events:none;z-index:5}
+  .neon{position:absolute;left:5%;right:5%;display:flex;flex-direction:column;align-items:center;gap:1.4vmin;text-align:center}
+  .neon .row{display:flex;align-items:center;gap:3vmin}
+  .neon .nl{font-weight:600;letter-spacing:.24em;text-transform:uppercase;font-size:5.6vmin;white-space:nowrap;padding-left:.24em}
+  .neon .nl.big{font-size:8.6vmin;letter-spacing:.12em;font-weight:800}
+  .neon .chev{font-weight:800;font-size:6vmin;letter-spacing:-.2em}
+  .lbls{position:absolute;display:flex;flex-direction:column;gap:1.4vmin;align-items:flex-start}
+  .lbl{font-family:var(--display),var(--font);text-transform:uppercase;font-weight:800;font-size:4.6vmin;line-height:1;padding:1vmin 2vmin;color:#fff;background:var(--c1);
+    border:.35vmin solid rgba(255,255,255,.9);box-shadow:0 1vmin 3vmin rgba(0,0,0,.35);transform-origin:0 50%;white-space:nowrap}
+  .arcsvg{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
+  .sticker{position:absolute;line-height:1;filter:drop-shadow(0 0 .5vmin #fff) drop-shadow(0 0 .5vmin #fff) drop-shadow(0 1.4vmin 2vmin rgba(0,0,0,.4))}
+  .sticker img{width:100%;height:auto;display:block}
+  .l3{position:absolute;left:7%;display:flex;flex-direction:column;gap:.6vmin;padding-left:2vmin;border-left:1vmin solid var(--c1)}
+  .l3 b{font-size:4.2vmin;font-weight:800} .l3 span{font-size:2.8vmin;font-weight:600;color:var(--soft);letter-spacing:.08em;text-transform:uppercase}
+  .gallery{display:grid;grid-template-columns:repeat(var(--gc),1fr);gap:1.2vmin;width:100%;max-width:150vmin;margin-top:2vmin}
+  .gallery div{aspect-ratio:3/4;background-size:cover;background-position:center;border-radius:1.2vmin;filter:grayscale(1) contrast(1.1) brightness(.9)}
+  .pframe{position:absolute;inset:2.4vmin;border:.9vmin solid var(--c1);z-index:1;pointer-events:none;box-shadow:0 0 3vmin rgba(0,0,0,.4) inset}
   /* poster / foto / lockup (gaya promo-hype) */
   .photo{position:absolute;inset:-10%;background-size:cover;background-position:center;z-index:0}
   .photoShade{position:absolute;inset:0;z-index:0}
-  #stage>*:not(.photo):not(.photoShade){position:relative;z-index:1}
+  #stage>*:not(.photo):not(.photoShade):not(.pframe):not(.sp):not(.sp-chip){position:relative;z-index:1}
   .poster{display:flex;flex-direction:column;font-family:var(--display),var(--font);text-transform:uppercase;line-height:.9;gap:.6vmin}
   .poster .ln{display:block;font-size:12vmin;white-space:nowrap;text-shadow:0 .6vmin 2.4vmin rgba(0,0,0,.45)}
   #stage.L-poster,#stage.L-photo{padding:9vh 8vw 17vh}
@@ -70,11 +96,42 @@
   .logos img{height:12vmin;width:auto;filter:drop-shadow(0 1vmin 2vmin rgba(0,0,0,.5))} .logos span{font-size:11vmin;line-height:1}
   .L-lockup .poster .ln{font-size:13vmin}
   .L-lockup .subtitle{font-family:var(--display),var(--font);text-transform:uppercase;letter-spacing:.2em;color:var(--text);font-size:4.4vmin}
+  /* layout spot: presenter + kata raksasa di belakang + bingkai ponsel kaca + teks kinetik + coretan */
+  #stage.L-spot{display:block;padding:0;--phoneW:44vmin;--phoneH:80vh;--phoneTop:6vh;--subjH:74vh;--subjBottom:0vh;--linesTop:12vh;--backTop:46%}
+  .sp{position:absolute;left:50%;transform-origin:50% 50%}
+  .sp-back{top:var(--backTop);font-family:var(--display),sans-serif;font-weight:800;line-height:.82;white-space:nowrap;letter-spacing:-.04em;translate:-50% -50%;z-index:1}
+  .sp-back span{display:inline-block}
+  .sp-phone{top:var(--phoneTop);width:var(--phoneW);height:var(--phoneH);translate:-50% 0;z-index:2;border-radius:6vmin;overflow:hidden;
+    background:linear-gradient(160deg,rgba(255,255,255,.2),rgba(255,255,255,.04) 45%,rgba(255,255,255,.08));border:.35vmin solid rgba(255,255,255,.4);
+    box-shadow:0 0 0 .2vmin rgba(0,0,0,.25) inset,0 3vmin 8vmin rgba(0,0,0,.35),0 0 9vmin var(--glow,transparent);backdrop-filter:blur(6px)}
+  .sp-phone::before{content:"";position:absolute;left:50%;top:2.2vmin;width:22%;height:2.4vmin;margin-left:-11%;border-radius:2vmin;background:rgba(255,255,255,.75)}
+  .sp-phone .sheen{position:absolute;top:-20%;bottom:-20%;width:30%;background:linear-gradient(90deg,rgba(255,255,255,0),rgba(255,255,255,.28),rgba(255,255,255,0));transform:skewX(-18deg)}
+  .sp-subj{bottom:var(--subjBottom);translate:-50% 0;z-index:3;display:flex;align-items:flex-end;justify-content:center}
+  #stage .sp-subj svg{height:var(--subjH);width:auto}
+  #stage .sp-subj img{height:var(--subjH);width:auto;display:block;filter:drop-shadow(0 2vmin 3vmin rgba(0,0,0,.35))}
+  .sp-shadow{bottom:calc(var(--subjBottom) - 1.5vh);width:40vmin;height:6vmin;margin-left:-20vmin;border-radius:50%;background:radial-gradient(ellipse,rgba(0,0,0,.45),rgba(0,0,0,0) 70%);z-index:2}
+  .sp-lines{top:var(--linesTop);width:86vw;translate:-50% 0;z-index:4;display:flex;flex-direction:column;align-items:center;text-align:center;gap:.6vmin}
+  .sp-lines .ln{font-weight:600;font-size:4.6vmin;line-height:1.1;color:#fff;text-shadow:0 .3vmin 1.6vmin rgba(0,0,0,.25);position:relative}
+  .sp-lines .ln.big{font-family:var(--display),sans-serif;font-weight:800;font-size:13vmin;line-height:.95;letter-spacing:-.03em}
+  .sp-lines .ln.mid{font-weight:800;font-size:8vmin;letter-spacing:-.02em}
+  .sp-lines .ln.script{font-family:'Kaushan Script',cursive;font-weight:400;font-size:7vmin;line-height:.9;margin:-.6vmin 0;transform:rotate(-5deg)}
+  .sp-doodle{position:absolute;inset:0;width:100%;height:100%;overflow:visible;z-index:5;pointer-events:none}
+  .sp-chip{position:absolute;z-index:5;display:flex;align-items:center;justify-content:center;gap:1vmin;padding:1.4vmin 1.8vmin;border-radius:2.4vmin;font-size:3.6vmin;font-weight:700;color:#fff;
+    background:linear-gradient(160deg,rgba(255,255,255,.28),rgba(255,255,255,.08));border:.25vmin solid rgba(255,255,255,.45);box-shadow:0 1.5vmin 3vmin rgba(0,0,0,.25);backdrop-filter:blur(6px)}
+  .sp-chip b{display:inline-flex;align-items:center;justify-content:center;width:4.6vmin;height:4.6vmin;border-radius:1.4vmin;background:var(--chip,#4361ee);font-size:3vmin}
+  .sp-tile{top:var(--tileTop,42%);width:30vmin;height:30vmin;margin:-15vmin 0 0 -15vmin;z-index:4;border-radius:7vmin;display:flex;align-items:center;justify-content:center;font-size:15vmin;font-weight:800;color:#fff;
+    background:linear-gradient(160deg,rgba(255,255,255,.16),rgba(255,255,255,.03));border:.4vmin solid rgba(255,255,255,.3);box-shadow:0 0 0 .2vmin rgba(0,0,0,.3) inset,0 3vmin 7vmin rgba(0,0,0,.45),0 0 10vmin var(--glow,transparent)}
+  .sp-tile i{font-style:normal;display:inline-block;color:var(--icon,#fff);text-shadow:0 0 3vmin var(--glow,transparent)}
+  .sp-tile small{position:absolute;bottom:-7vmin;left:50%;translate:-50% 0;font-size:3.4vmin;font-weight:600;white-space:nowrap;opacity:.85}
+  @media (orientation:portrait){
+    #stage.L-spot{--phoneW:46vw;--phoneH:52vh;--phoneTop:8vh;--subjH:54vh;--subjBottom:12vh;--linesTop:13vh;--backTop:36%}
+  }
   @media (orientation:portrait){
     #stage{padding:9vh 7vw 27vh}
     #stage.L-poster,#stage.L-photo{padding:9vh 7vw 27vh}
     .title{font-size:10.5vmin}
     .cards{--n:1!important}
+    #stage.g3-right,#stage.g3-left{padding:50vh 7vw 27vh;align-items:center;text-align:center}
     #stage.has-char,#stage.side-right{flex-direction:column;text-align:center;padding-bottom:22vh;gap:2vh}
     #stage.has-char .content{flex:none;align-items:center;padding-bottom:0}
     .charcol{flex:0 0 auto;height:auto;order:2}
@@ -92,13 +149,13 @@
 </head>
 <body>
 <div id="bg"></div>
-<div id="tr"><div id="world"><div id="stage"></div></div></div>
+<div id="tr"><div id="world"><img id="clip" alt=""><div id="clipShade"></div><div id="g3d"></div><div id="stage"></div><div id="ovl"></div></div></div>
 <div class="bar" id="bar"></div>
 <script type="module">
 import { ease, clamp, lerp, wobble } from "/_engine/lib/anim.js";
 import { createFX, cameraMove } from "/_engine/lib/fx.js";
 import { textBlock, animateText } from "/_engine/lib/kinetic.js";
-import { palette, applyTheme, createBackground, createTransitions, createConfetti, createLiquid, marker, rgba } from "/_engine/lib/modern.js";
+import { palette, applyTheme, createBackground, createTransitions, createConfetti, createLiquid, marker, rgba, shade } from "/_engine/lib/modern.js";
 import { createCharacter, CAST } from "/_engine/lib/character.js";
 import { createViz } from "/_engine/lib/viz.js";
 
@@ -106,7 +163,7 @@ const $ = (s) => document.querySelector(s);
 const stage = $("#stage"), world = $("#world");
 const MOVES = ["push-in", "drift", "pan-right", "pull-out", "pan-left", "tilt-up"];
 const TEXT_STYLES = ["rise", "mask", "slide", "punch", "scale", "blur"];
-let cfg, P, bgs = {}, tr, fx, confetti, liquid = null, cast = {}, built = -1, S = null, timelineRef;
+let mg = null, cfg, P, bgs = {}, tr, fx, confetti, liquid = null, cast = {}, built = -1, S = null, timelineRef;
 // preset gaya: hype = promo/olahraga/event (poster condensed, flare, RGB split, cairan, grain)
 const PRESETS = {
   hype: { palette: "sport", transition: ["rgb", "flare", "whip", "paper", "glitch"], display: "Anton", fx: { mood: "dokumenter", letterbox: 0, grain: 0.08, vignette: 0.6 }, background: "newsprint" },
@@ -116,6 +173,8 @@ const PRESETS = {
 const mk = (cls, html = "", parent = stage, tag = "div") => { const e = document.createElement(tag); e.className = cls; e.innerHTML = html; parent.appendChild(e); return e; };
 const norm = (s) => String(s).toLowerCase().replace(/[^\p{L}\p{N}]/gu, "");
 
+// data.three: "trophy" atau { type, ... }
+const spec3D = (v) => (!v ? null : typeof v === "string" ? { type: v } : v);
 function getBg(style) {
   if (!bgs[style]) { const el = document.createElement("div"); $("#bg").appendChild(el); bgs[style] = createBackground(el, { style, palette: P, seed: 3 + Object.keys(bgs).length }); bgs[style].el = el; }
   return bgs[style];
@@ -130,7 +189,7 @@ function charsOf(d, layout) {
   return raw.map((c, i) => {
     const o = typeof c === "string" ? { id: c } : { ...c };
     const side = d.side || "left";
-    o.action = o.action || d.action || (layout === "talk" ? "talk" : layout === "outro" ? "wave" : side === "left" ? "present-right" : "present-left");
+    o.action = o.action || d.action || (layout === "talk" ? "talk" : layout === "spot" ? "explain" : layout === "outro" ? "wave" : side === "left" ? "present-right" : "present-left");
     o.expression = o.expression || d.expression || "happy";
     o.talk = d.speaker ? d.speaker === o.id : (o.talk ?? (i === 0 && d.talk !== false));
     if (o.facing == null && layout === "talk" && raw.length > 1) o.facing = i === 0 ? 1 : -1;
@@ -143,12 +202,13 @@ function build(sc) {
   stage.innerHTML = "";
   S = { parts: [], title: null, hl: [], vizzes: [], chars: [], bubble: null, chips: [], media: null, cta: null, emoji: null, lines: [], photo: null, L };
   const chars = charsOf(d, L);
-  stage.className = "L-" + L + (chars.length && L !== "talk" ? " has-char side-" + (d.side || "left") : "");
+  stage.className = "L-" + L + (chars.length && L !== "talk" && L !== "host" && L !== "spot" ? " has-char side-" + (d.side || "left") : "");
   let content = stage, charCol = null;
-  if (L === "talk") {
+  if (L === "talk" || L === "host") {
     const left = chars[0], right = chars[1];
     const wrapChars = innerHeight > innerWidth ? mk("talkchars") : null;
     const bubbleCol = mk("bubblecol", "", stage);
+    if (L === "host" && !d.bubble) bubbleCol.style.display = "none";
     if (wrapChars) stage.appendChild(wrapChars);
     const host = wrapChars || stage;
     chars.forEach((c, i) => { const w = document.createElement("div"); w.className = "talker"; w.appendChild(getChar(c.id).el); S.chars.push({ ...c, wrap: w }); });
@@ -159,11 +219,13 @@ function build(sc) {
       const b = mk("bubble " + (speakerIdx === 1 ? "from-right" : "from-left"), "", bubbleCol);
       S.bubble = b; S.title = textBlock(b, d.bubble || d.title, { cls: "", by: "word" });
     }
-  } else if (chars.length) {
+  } else if (chars.length && L !== "spot") {
     charCol = mk("charcol"); content = mk("content");
     chars.forEach((c) => { const w = document.createElement("div"); w.className = "talker"; w.appendChild(getChar(c.id).el); charCol.appendChild(w); S.chars.push({ ...c, wrap: w }); });
   }
-  if (L !== "talk") {
+  if (L === "host") stage.classList.add("L-talk");
+  if (L === "spot") buildSpot(d, chars);
+  if (L !== "talk" && L !== "host" && L !== "spot") {
     if (d.emoji) S.emoji = S.parts[S.parts.push({ el: mk("emoji", d.emoji, content), kind: "pop" }) - 1].el;
     if (d.kicker) S.parts.push({ el: mk("kicker", `<i></i>${d.kicker}`, content), kind: "rise" });
     if (L === "quote") S.parts.push({ el: mk("qmark", "“", content), kind: "pop" });
@@ -232,6 +294,15 @@ function build(sc) {
     });
     if (L === "lockup") { const st = content.querySelector(".subtitle"); if (st) content.appendChild(st); }
   }
+  if (L === "gallery") {
+    const imgs = d.images || [], g = mk("gallery", "", content);
+    g.style.setProperty("--gc", d.columns || (innerHeight > innerWidth ? 3 : 5));
+    S.gallery = imgs.map((src, i) => { const c = mk("", "", g); c.style.backgroundImage = `url('${src}')`; return c; });
+  }
+  if (d.frame && S.photo) mk("pframe", "", stage).style.borderColor = typeof d.frame === "string" ? d.frame : "";
+  buildOverlays(d);
+  const s3 = spec3D(d.three);
+  ["right", "left", "upper", "lower"].forEach((k) => stage.classList.toggle("g3-" + k, !!s3 && s3.position === k));
   if (L === "outro") {
     const b = mk("cta", `${d.ctaIcon ?? "🔔"} <span>${d.cta ?? "Ikuti untuk video berikutnya"}</span><span class="hand">👆</span>`, content);
     S.cta = b; S.parts.push({ el: b, kind: "pop", delay: 0.7 });
@@ -243,8 +314,235 @@ function build(sc) {
   S.chars.forEach((c) => { const pc = prevChars.find((p) => p.id === c.id); c.prev = pc ? pc.action : null; c.enter = !pc; });
 }
 
+// ---------- layout spot (gaya editor reel: presenter + tipografi kinetik berlapis) ----------
+const YELLOW = "#f5e663";
+const colorOf = (c, dflt) => (c == null ? dflt : typeof c === "number" ? P.colors[c] : c === "white" ? "#ffffff" : c);
+const SVGNS = "http://www.w3.org/2000/svg";
+function doodle(parent, kind, css, color) {
+  const sv = document.createElementNS(SVGNS, "svg"); sv.setAttribute("viewBox", "0 0 100 100"); sv.style.cssText = "position:absolute;overflow:visible;" + css;
+  const P_ = {
+    x: `<path pathLength="100" d="M14 14 L86 86 M86 14 L14 86" fill="none" stroke="${color}" stroke-width="20" stroke-linecap="round"/>`,
+    spark: `<path d="M50 0 C55 40 60 45 100 50 C60 55 55 60 50 100 C45 60 40 55 0 50 C40 45 45 40 50 0Z" fill="${color}"/>`,
+    swoosh: `<path pathLength="100" d="M8 80 C 25 20, 70 5, 92 30" fill="none" stroke="${color}" stroke-width="9" stroke-linecap="round"/><path pathLength="100" d="M76 14 L93 31 L70 40" fill="none" stroke="${color}" stroke-width="9" stroke-linecap="round" stroke-linejoin="round"/>`,
+    underline: `<path pathLength="100" d="M2 60 C 30 40, 70 75, 98 45" fill="none" stroke="${color}" stroke-width="10" stroke-linecap="round"/>`,
+    circle: `<path pathLength="100" d="M50 6 C 85 6, 97 35, 92 60 C 86 90, 30 98, 12 75 C -4 52, 15 12, 58 10" fill="none" stroke="${color}" stroke-width="5" stroke-linecap="round"/>`,
+  };
+  if (kind === "underline" || kind === "circle") sv.setAttribute("preserveAspectRatio", "none");
+  sv.innerHTML = P_[kind]; parent.appendChild(sv); return sv;
+}
+function buildSpot(d, chars) {
+  const sp = (S.spot = { lines: [], doodles: [], chips: [] }), portrait = innerHeight > innerWidth;
+  $("#bg").style.setProperty("--studio", d.bgColor || "");
+  if (d.back) {
+    const o = typeof d.back === "string" ? { text: d.back } : d.back, chs = [...o.text];
+    const e = mk("sp sp-back", chs.map((ch) => `<span>${ch === " " ? "&nbsp;" : ch}</span>`).join(""));
+    e.style.fontSize = `${Math.min(o.size || 48, (portrait ? 160 : 230) / Math.max(1, chs.length * 0.6))}vmin`;
+    if (o.top) e.style.top = o.top;
+    const col = colorOf(o.color, P.colors[0]);
+    [...e.children].forEach((x) => { x.style.backgroundImage = `linear-gradient(180deg,${col} 35%,${shade(col, -0.55)})`; x.style.webkitBackgroundClip = "text"; x.style.backgroundClip = "text"; x.style.color = "transparent"; });
+    sp.back = { el: e, spans: [...e.children], at: o.at ?? 0.1 };
+  }
+  if (d.phone) {
+    const o = d.phone === true ? {} : d.phone, e = mk("sp sp-phone", `<div class="sheen"></div>`);
+    if (o.color) e.style.background = `linear-gradient(170deg,${rgba(o.color, 0.95)},${rgba(shade(o.color, -0.35), 0.92)})`;
+    e.style.setProperty("--glow", o.glow === false ? "transparent" : rgba(o.glow || o.color || "#ffffff", 0.4));
+    sp.phone = { el: e, sheen: e.firstChild, at: o.at ?? 0 };
+  }
+  if (d.tile) {
+    const o = typeof d.tile === "string" ? { icon: d.tile } : d.tile, col = colorOf(o.color, "#ffffff");
+    const e = mk("sp sp-tile", `<i>${o.icon || "→"}</i>${o.label ? `<small>${o.label}</small>` : ""}`);
+    e.style.setProperty("--icon", col); e.style.setProperty("--glow", rgba(o.glow || (col === "#ffffff" ? P.colors[0] : col), 0.6));
+    if (o.top) e.style.top = o.top;
+    sp.tile = { el: e, icon: e.firstChild, at: o.at ?? 0.2 };
+  }
+  if (chars.length || d.cutout) {
+    sp.shadow = mk("sp sp-shadow");
+    const subj = (sp.subj = mk("sp sp-subj"));
+    if (d.cutout) subj.innerHTML = `<img src="${d.cutout}" alt="">`;
+    chars.forEach((c) => { const w = document.createElement("div"); w.className = "talker"; w.appendChild(getChar(c.id).el); subj.appendChild(w); S.chars.push({ ...c, wrap: w }); });
+  }
+  if (d.lines) {
+    const box = (sp.box = mk("sp sp-lines"));
+    if (d.linesTop) box.style.top = d.linesTop;
+    let t0 = d.linesAt ?? 0.25;
+    d.lines.forEach((x, i) => {
+      const o = typeof x === "string" ? { t: x } : x;
+      const e = textBlock(box, o.t, { cls: "ln" + (o.big ? " big" : o.mid ? " mid" : o.script ? " script" : ""), by: "word" });
+      e.style.color = colorOf(o.c, o.script ? YELLOW : "#ffffff");
+      if (o.dark) e.style.color = "#111";
+      sp.lines.push({ el: e, o, delay: o.at ?? t0 }); t0 = (o.at ?? t0) + (o.script ? 0.5 : 0.3);
+    });
+    // coretan: X + kilau di baris besar, panah melengkung di dekat baris script
+    if (d.doodles !== false) {
+      const dc = colorOf(d.doodleColor, YELLOW), big = sp.lines.find((l) => l.o.big) || sp.lines[sp.lines.length - 1], scr = sp.lines.find((l) => l.o.script);
+      const add = (host, kind, css, at, pop) => sp.doodles.push({ el: doodle(host.el, kind, css, dc), at, pop });
+      if (big) {
+        add(big, "x", "right:-.42em;top:.02em;width:.34em;height:.34em", big.delay + 0.45);
+        add(big, "spark", "left:-.42em;top:-.2em;width:.2em;height:.2em", big.delay + 0.6, true);
+        add(big, "spark", "right:-.62em;bottom:-.05em;width:.12em;height:.12em", big.delay + 0.75, true);
+      }
+      if (scr) add(scr, "swoosh", "left:-1.1em;top:-.55em;width:.9em;height:.9em", scr.delay + 0.35);
+      (d.underline ? [].concat(d.underline) : []).forEach((n) => sp.lines[n] && add(sp.lines[n], "underline", "left:0;right:0;bottom:-.25em;width:100%;height:.35em", sp.lines[n].delay + 0.4));
+      (d.circle ? [].concat(d.circle) : []).forEach((n) => sp.lines[n] && add(sp.lines[n], "circle", "left:-.2em;right:-.2em;top:-.25em;width:calc(100% + .4em);height:1.5em", sp.lines[n].delay + 0.4));
+    }
+  }
+  if (d.chips) {
+    const items = d.chips === true ? [{ icon: "✓" }, { icon: "↗" }, { icon: "★" }] : d.chips;
+    const POSC = portrait ? [[16, 48], [80, 30], [78, 60], [20, 26]] : [[30, 55], [68, 30], [70, 66], [28, 26]];
+    items.forEach((x, i) => {
+      const o = typeof x === "string" ? { icon: x } : x, e = mk("sp-chip", `<b>${o.icon || "✓"}</b>${o.text ? `<span>${o.text}</span>` : ""}`);
+      const [px, py] = [o.x ?? POSC[i % 4][0], o.y ?? POSC[i % 4][1]];
+      e.style.left = px + "%"; e.style.top = py + "%"; e.style.translate = "-50% -50%"; if (!o.text) e.style.padding = "1.2vmin";
+      e.style.setProperty("--chip", colorOf(o.color, ["#22c55e", "#3b82f6", "#f59e0b", "#ef4444"][i % 4]));
+      sp.chips.push({ el: e, at: o.at ?? 0.6 + i * 0.25, i });
+    });
+  }
+}
+function frameSpot(t, local, dur, ex) {
+  const sp = S.spot; if (!sp) return;
+  if (sp.back) sp.back.spans.forEach((e, i) => {
+    const q = clamp((local - sp.back.at - i * 0.06) / 0.45), k = ease.outExpo(q);
+    e.style.opacity = (Math.min(1, q * 2.5) * ex).toFixed(3);
+    e.style.transform = `translateY(${((1 - k) * 0.25).toFixed(3)}em) scale(${(1.35 - 0.35 * k + local * 0.008).toFixed(4)})`;
+    e.style.filter = q < 1 ? `blur(${((1 - k) * 0.06).toFixed(3)}em)` : "";
+  });
+  if (sp.phone) {
+    const q = clamp((local - sp.phone.at) / 0.6), k = ease.outCubic(q);
+    sp.phone.el.style.opacity = (Math.min(1, q * 2) * ex).toFixed(3);
+    sp.phone.el.style.transform = `translateY(${((1 - k) * 12).toFixed(2)}vh) scale(${(0.92 + 0.08 * k).toFixed(4)})`;
+    sp.phone.sheen.style.left = `${(-40 + ((local * 55) % 180)).toFixed(1)}%`;
+  }
+  if (sp.tile) {
+    const q = clamp((local - sp.tile.at) / 0.5), k = ease.outBack(q), iq = ease.outExpo(clamp((local - sp.tile.at - 0.3) / 0.5));
+    sp.tile.el.style.opacity = (Math.min(1, q * 2) * ex).toFixed(3);
+    sp.tile.el.style.transform = `scale(${(0.5 + 0.5 * k).toFixed(4)}) rotate(${((1 - k) * -12).toFixed(2)}deg) translateY(${(Math.sin(t * 1.6) * 0.8).toFixed(2)}vmin)`;
+    sp.tile.icon.style.transform = `translateX(${((1 - iq) * -60).toFixed(1)}%) scale(${(1 + Math.sin(t * 4) * 0.03).toFixed(3)})`; sp.tile.icon.style.opacity = iq;
+  }
+  if (sp.subj) {
+    const q = clamp(local / 0.6), k = ease.outCubic(q);
+    sp.subj.style.opacity = Math.min(1, q * 2); sp.shadow.style.opacity = Math.min(1, q * 2) * ex;
+    sp.subj.style.transform = `translateY(${((1 - k) * 6).toFixed(2)}vh) scale(${(1 + local * 0.006).toFixed(4)})`;
+  }
+  sp.lines.forEach(({ el, o, delay }) => {
+    if (o.script) {
+      // tulisan tangan: tersapu dari kiri ke kanan
+      const q = ease.inOutCubic(clamp((local - delay) / 0.55));
+      el.querySelectorAll(".ki").forEach((u) => { u.style.opacity = 1; u.style.transform = ""; u.style.filter = ""; });
+      el.style.clipPath = `inset(-40% ${((1 - q) * 120 - 20).toFixed(1)}% -40% -20%)`; el.style.opacity = ex;
+    } else animateText(el, o.big ? "punch" : o.mid ? "scale" : "rise", local, dur, { delay, stagger: o.big ? 0.08 : 0.07 });
+  });
+  sp.doodles.forEach(({ el, at, pop }) => {
+    const q = clamp((local - at) / 0.35);
+    if (pop) { const k = ease.outBack(q); el.style.transform = `scale(${k.toFixed(3)}) rotate(${(t * 60) % 360}deg)`; el.style.opacity = Math.min(1, q * 2) * ex; }
+    else { el.querySelectorAll("path").forEach((p) => { p.style.strokeDasharray = "100"; p.style.strokeDashoffset = (100 * (1 - ease.outCubic(q))).toFixed(1); }); el.style.opacity = (q > 0 ? 1 : 0) * ex; el.style.transform = `rotate(${(Math.sin(t * 3) * 4).toFixed(2)}deg)`; }
+  });
+  sp.chips.forEach(({ el, at, i }) => {
+    const q = clamp((local - at) / 0.45), k = ease.outBack(q);
+    el.style.opacity = (Math.min(1, q * 2) * ex).toFixed(3);
+    el.style.transform = `scale(${(0.3 + 0.7 * k).toFixed(3)}) translateY(${(Math.sin(t * 1.5 + i * 1.7) * 1.2).toFixed(2)}vmin) rotate(${(Math.sin(t + i) * 4).toFixed(2)}deg)`;
+  });
+}
+
+// ---------- overlay (bisa ditempel di layout apa pun) ----------
+const ovl = document.getElementById("ovl");
+const POS = { top: "top:8%", upper: "top:15%", center: "top:40%", lower: "bottom:28%" };
+function buildOverlays(d) {
+  ovl.innerHTML = ""; S.ovl = [];
+  const portrait = innerHeight > innerWidth;
+  if (d.neon) {
+    const n = typeof d.neon === "string" ? { lines: [d.neon] } : Array.isArray(d.neon) ? { lines: d.neon } : d.neon;
+    const box = mk("neon", "", ovl); box.style.cssText += ";" + (POS[n.position] || POS.upper);
+    const lines = (n.lines || []).map((x, i) => {
+      const o = typeof x === "string" ? { t: x } : x;
+      const col = o.c === "white" || (o.c == null && i > 0) ? "#ffffff" : typeof o.c === "number" ? P.colors[o.c] : o.c || n.color || P.colors[0];
+      const row = mk("row", "", box);
+      if (n.chevrons && i === 0) mk("chev", "&gt;&gt;", row).style.color = col;
+      const e = mk("nl" + (o.big ? " big" : ""), o.t, row, "span");
+      if (n.chevrons && i === 0) mk("chev", "&lt;&lt;", row).style.color = col;
+      const glow = (c) => `0 0 .04em #fff,0 0 .12em ${c},0 0 .35em ${c},0 0 .8em ${c},0 0 1.6em ${rgba(c.startsWith("#") ? c : "#ffffff", 0.6)}`;
+      row.querySelectorAll("span,div").forEach((x) => { x.style.color = shadeLight(col); x.style.textShadow = glow(col); });
+      return { el: row, i };
+    });
+    S.ovl.push({ kind: "neon", lines, at: n.at ?? 0.2 });
+  }
+  if (d.labels) {
+    const L = Array.isArray(d.labels) ? { items: d.labels } : d.labels;
+    const box = mk("lbls", "", ovl), pos = L.position || "center";
+    box.style.cssText += pos === "left" ? ";left:7%;top:52%" : pos === "right" ? ";right:7%;top:52%;align-items:flex-end" : ";left:50%;top:50%;transform:translateX(-50%);align-items:center";
+    const els = (L.items || []).map((x, i) => {
+      const e = mk("lbl", x, box); e.style.background = L.color || P.colors[0];
+      e.style.marginLeft = pos === "center" ? `${(i % 2 ? 1 : -1) * 6}vmin` : `${(i % 3) * 3}vmin`;
+      return e;
+    });
+    S.ovl.push({ kind: "labels", els, at: L.at ?? 0.5, gap: L.gap ?? 0.35 });
+  }
+  if (d.arc) {
+    const W = innerWidth, H = innerHeight, u = Math.min(W, H), col = typeof d.arc === "string" ? d.arc : P.colors[0];
+    const R = Math.max(W, H) * (portrait ? 0.42 : 0.5), cx = W * 0.5, cy = H * (portrait ? 0.62 : 0.6), C = 2 * Math.PI * R;
+    const sv = document.createElementNS("http://www.w3.org/2000/svg", "svg"); sv.setAttribute("class", "arcsvg"); sv.setAttribute("viewBox", `0 0 ${W} ${H}`);
+    sv.innerHTML = `<circle cx="${cx}" cy="${cy}" r="${R}" fill="none" stroke="${col}" stroke-width="${u * 0.05}" stroke-linecap="round"/><circle cx="${cx}" cy="${cy}" r="${R * 0.9}" fill="none" stroke="${col}" stroke-opacity=".35" stroke-width="${u * 0.008}"/>`;
+    ovl.appendChild(sv);
+    S.ovl.push({ kind: "arc", el: sv, C, C2: C * 0.9, cx, cy });
+  }
+  [].concat(d.sticker || []).forEach((st, i) => {
+    const o = typeof st === "string" ? { src: st } : st;
+    const e = mk("sticker", /\.(png|jpe?g|webp|svg|gif)$/i.test(o.src) ? `<img src="${o.src}">` : o.src, ovl);
+    const sz = o.size || 22; e.style.cssText += `;left:${o.x ?? 78}%;top:${o.y ?? 30}%;width:${sz}vmin;font-size:${sz * 0.85}vmin;margin-left:-${sz / 2}vmin`;
+    S.ovl.push({ kind: "sticker", el: e, at: o.at ?? 0.3 + i * 0.2, rot: o.rot ?? (i % 2 ? 8 : -8) });
+  });
+  if (d.lowerThird) {
+    const o = typeof d.lowerThird === "string" ? { title: d.lowerThird } : d.lowerThird;
+    const e = mk("l3", `<b>${o.title || ""}</b>${o.sub ? `<span>${o.sub}</span>` : ""}`, ovl);
+    e.style.bottom = portrait ? "27%" : "19%";
+    S.ovl.push({ kind: "l3", el: e, at: o.at ?? 0.4 });
+  }
+}
+const shadeLight = (c) => (c.startsWith("#") ? `color-mix(in srgb, ${c} 35%, #ffffff)` : c);
+const h1 = (n) => { const x = Math.sin(n * 127.1 + 311.7) * 43758.5453; return x - Math.floor(x); };
+function frameOverlays(t, local, dur) {
+  const ex = ease.inOutQuad(clamp((dur - local) / 0.3));
+  (S.ovl || []).forEach((o) => {
+    if (o.kind === "neon") o.lines.forEach(({ el, i }) => {
+      const k = local - o.at - i * 0.25;
+      let on = k > 0 ? 1 : 0;
+      if (k > 0 && k < 0.6) on = h1(Math.floor(k * 22) + i * 7) > 0.65 - k ? 1 : 0.15;     // menyala berkedip
+      else if (k >= 0.6) on = h1(Math.floor(t * 9) + i) > 0.97 ? 0.55 : 0.94 + 0.06 * Math.sin(t * 50 + i); // dengung neon
+      el.style.opacity = (on * ex).toFixed(3);
+    });
+    if (o.kind === "labels") o.els.forEach((e, i) => {
+      const q = clamp((local - o.at - i * o.gap) / 0.3);
+      e.style.transform = `scaleX(${ease.outExpo(q).toFixed(3)}) rotate(-2deg)`; e.style.opacity = (Math.min(1, q * 2) * ex).toFixed(3);
+      e.style.color = q > 0.6 ? "#fff" : "transparent";
+    });
+    if (o.kind === "arc") {
+      const q = ease.outCubic(clamp((local - 0.1) / 0.9));
+      const [c1, c2] = o.el.querySelectorAll("circle");
+      c1.setAttribute("stroke-dasharray", `${(o.C * 0.62 * q).toFixed(1)} ${o.C}`); c2.setAttribute("stroke-dasharray", `${(o.C2 * 0.45 * q).toFixed(1)} ${o.C2}`);
+      c1.setAttribute("transform", `rotate(${(110 + (1 - q) * -120 + local * 6).toFixed(2)} ${o.cx} ${o.cy})`);
+      c2.setAttribute("transform", `rotate(${(-70 - local * 10).toFixed(2)} ${o.cx} ${o.cy})`);
+      o.el.style.opacity = ex;
+    }
+    if (o.kind === "sticker") {
+      const q = clamp((local - o.at) / 0.5), k = ease.outBack(q);
+      o.el.style.transform = `scale(${k.toFixed(3)}) rotate(${(o.rot + Math.sin(t * 2.2) * 4).toFixed(2)}deg) translateY(${(Math.sin(t * 1.8) * 1).toFixed(2)}vmin)`;
+      o.el.style.opacity = Math.min(1, q * 2) * ex;
+    }
+    if (o.kind === "l3") {
+      const q = ease.outExpo(clamp((local - o.at) / 0.6));
+      o.el.style.transform = `translateX(${((1 - q) * -12).toFixed(2)}vmin)`; o.el.style.opacity = q * ex;
+    }
+  });
+  if (S.gallery) S.gallery.forEach((c, i, all) => {
+    const q = clamp((local - 0.2 - i * Math.min(0.08, 1.2 / all.length)) / 0.4), f = S.focus;
+    const foc = f != null && i === f ? ease.inOutCubic(clamp((local - (S.focusAt ?? 1.8)) / 0.6)) : 0;
+    c.style.opacity = Math.min(1, q * 2); c.style.transform = `scale(${(0.85 + 0.15 * ease.outBack(q)) * (1 + foc * 0.12)})`;
+    c.style.filter = `grayscale(${1 - foc}) contrast(1.1) brightness(${0.9 + foc * 0.15})`;
+    c.style.outline = foc > 0.5 ? `0.7vmin solid ${P.colors[0]}` : "none"; c.style.zIndex = foc > 0 ? 2 : 1; c.style.position = "relative";
+  });
+}
+
 window.video = {
-  setup({ config, timeline }) {
+  async setup({ config, timeline }) {
     const pre = PRESETS[config.preset] || {};
     cfg = { ...pre, ...config, fx: { ...(pre.fx || {}), ...(config.fx || {}) } };
     config = cfg; timelineRef = timeline;
@@ -259,10 +557,17 @@ window.video = {
     confetti = createConfetti(document.body, { palette: P });
     [...new Set(timeline.map((s) => s.data.bg || config.background || "mesh"))].forEach(getBg);
     timeline.forEach((s) => charsOf(s.data, s.data.layout || "hero").forEach((c) => getChar(c.id)));
+    // lapisan motion graphic 3D (Three.js), hanya dimuat bila ada scene dengan data.three
+    const specs = timeline.map((s) => spec3D(s.data.three)).filter(Boolean);
+    if (specs.length) {
+      const { createMG3D } = await import("/_engine/lib/mg3d.js");
+      mg = await createMG3D($("#g3d"), { palette: P });
+      await mg.preload(specs);
+    }
   },
   frame(t, ctx) {
     const { scene: sc, local } = ctx, d = sc.data, dur = sc.duration;
-    if (built !== sc.index) { build(sc); built = sc.index; }
+    if (built !== sc.index) { build(sc); built = sc.index; S.focus = d.focus; S.focusAt = d.focusAt; if (mg) mg.set(spec3D(d.three)); }
     // background aktif + kamera halus
     const bgStyle = d.bg || cfg.background || "mesh";
     Object.entries(bgs).forEach(([k, b]) => (b.el.style.display = k === bgStyle ? "block" : "none"));
@@ -343,7 +648,18 @@ window.video = {
       S.bubble.style.transform = `scale(${0.5 + 0.5 * k})`; S.bubble.style.opacity = Math.min(1, q * 2) * ex;
       S.bubble.style.transformOrigin = S.bubble.classList.contains("from-right") ? "100% 100%" : "0 100%";
     }
+    frameOverlays(t, local, dur);
+    if (S.L === "spot") frameSpot(t, local, dur, ex);
+    if (mg) mg.frame(t, local, dur);
     tr.frame(ctx);
+    // klip video: tampilkan frame hasil ekstraksi engine sesuai waktu lokal
+    const clip = $("#clip"), vf = d.videoFrames;
+    $("#clipShade").style.background = vf ? `rgba(0,0,0,${d.videoShade ?? (S.L === "host" ? 0 : 0.35)})` : "none";
+    if (vf) {
+      const idx = Math.min(vf.count, Math.floor(local * vf.fps) + 1), src = `${vf.dir}/${String(idx).padStart(5, "0")}.jpg`;
+      clip.style.display = "block";
+      if (clip.dataset.src !== src) { clip.dataset.src = src; clip.src = src; return clip.decode().catch(() => {}); }
+    } else clip.style.display = "none";
   },
 };
 </script>

@@ -97,7 +97,7 @@ Urutan lapisan (z-index): scene < 20 kabut < 30 partikel < 40 tint < **50 teks k
 
 **`lowpoly.js`** tambahan: `createStage({ mood: 'siang'|'pagi'|'senja'|'malam'|'horor'|'mendung' })` untuk suasana cahaya, `handheld(camera, t, amount)` setelah `cameraPath`.
 
-**`modern.js`** (gaya modern): `PALETTES` (`edu`, `neon`, `ocean`, `sunset`, `forest`, `royal`, `mono`, `fire`, `sport`, `promo`, terang: `candy`, `pastel`, `paper`), `palette(nama|objek)`, `applyTheme(P)` (CSS var `--bg1 --bg2 --c1..--c4 --text --ink --glass --soft`), `createBackground(el, {style, palette})` → `.frame(t, cam)`, `createTransitions({palette, root, defaultType})` → `.frame(ctx)`, `createConfetti`, `createLiquid` (cairan 3D), `marker(kata, p)` (garis stabilo), `newsprintURL()`, `rgba`, `shade`.
+**`modern.js`** (gaya modern): `PALETTES` (`edu`, `neon`, `ocean`, `sunset`, `forest`, `royal`, `mono`, `fire`, `sport`, `promo`, terang: `candy`, `pastel`, `paper`), `palette(nama|objek)`, `applyTheme(P)` (CSS var `--bg1 --bg2 --c1..--c4 --text --ink --glass --soft`), `createBackground(el, {style, palette})` → `.frame(t, cam)`, `createTransitions({palette, root, defaultType})` → `.frame(ctx)`, `createConfetti`, `createLiquid` (cairan 3D), `marker(kata, p)` (garis stabilo), `newsprintURL()`, `rgba`, `shade`. Background: `mesh`, `aurora`, `grid`, `dots`, `waves`, `shapes`, `network`, `notebook`, `spotlight`, `gradient`, `newsprint`, `lights`, `techgrid`.
 
 **`character.js`** (karakter 2D SVG ber-rig): `createCharacter({skin, hair, hairColor, outfit, shirt, pants, skirt, glasses, mustache, tie, accent, scale})` → `{el, frame(t, {action, expression, talk, prev, local, facing, lookX, lookY})}`. `talk: true` = lip-sync otomatis dari waktu kata TTS. `CAST` siap pakai: `guru`, `siswa`, `siswi`, `ilmuwan`, `bapak`, `ibu`, `anak`, `kreator`, `pemuda`, `pemudi`. `SKIN`: `terang`, `kuning`, `sawo`, `coklat`, `gelap`.
 - hair: `short`, `long`, `bun`, `curly`, `ponytail`, `spiky`, `bald`, `hijab`, `peci`, `cap` · outfit: `shirt`, `kemeja`, `hoodie`, `coat` (jas lab), `batik`, `jacket`
@@ -105,6 +105,8 @@ Urutan lapisan (z-index): scene < 20 kabut < 30 partikel < 40 tint < **50 teks k
 - expression: `neutral`, `happy`, `excited`, `surprised`, `sad`, `think`, `serious`, `wink`
 
 **`viz.js`** (chart animatif): `createViz(spec, palette)` → `{el, frame(local, dur)}`. `type`: `bar`, `hbar`, `line`, `donut`, `ring`, `pictogram`, `timeline`, `steps`, `checklist`, `compare`, `counter`. Opsi umum: `items`, `prefix`, `suffix`, `decimals`, `max`, `delay`.
+
+**`mg3d.js`** (motion graphic 3D, Three.js): lapisan 3D transparan di atas background, di bawah teks. Semua objek dibuat procedural (tanpa file model), mengkilap dengan pantulan lingkungan dan lampu sewarna palet. `createMG3D(el, {palette})` → `preload(specs)`, `set(spec|null)`, `frame(t, local, dur)`. Di template modern-2d cukup isi `data.three` (lihat di bawah).
 
 ## Template modern-2d
 Tingkat `video.json`:
@@ -120,6 +122,24 @@ Tingkat `video.json`:
 ```
 Per scene `data` (umum): `layout`, `kicker`, `title`, `highlight` (kata/array kata yang disorot), `subtitle`, `emoji`, `bg`, `transition`, `move` (`ramp`, `push-in`, `drift`, …), `textStyle`, `character` / `characters`, `side` (`left`|`right`), `speaker`, `rgb` (aberasi kromatik di awal scene), `liquid`, `confetti`.
 
+**Motion graphic 3D (`data.three`)**, bisa di layout apa pun: `"three": "trophy"` atau objek `{type, position, scale, color, at, ...}`. `position`: `center` (default), `upper`, `lower`, `left`, `right`. Teks layout otomatis bergeser menjauhi objek; di portrait `left`/`right` jadi `upper` (teks di bawah). Ukuran objek otomatis dibatasi agar tidak keluar layar.
+
+| type | Opsi | Untuk |
+|---|---|---|
+| `text` | `text`, `metal` (emas/krom), `color`, `depth` | Judul 3D diekstrusi, huruf jatuh berputar satu-satu (hanya huruf Latin dasar; kosongkan `title` layout) |
+| `trophy` | `color`, `spin` | Juara, pencapaian |
+| `medal` | `image` (muka medali), `color` | Penghargaan, peringkat |
+| `coin` | `text` (mis. `"Rp"`), `image` (logo), `spin` | Uang, harga, logo berputar |
+| `globe` | – | Dunia, geografi, global |
+| `bars` | `items` `{label, value, color}`, `prefix`, `suffix`, `max` | Grafik batang 3D tumbuh |
+| `card` | `image`, `pins` `{label, x, y}` (-1..1) | Foto/peta miring 3D dengan label |
+| `shapes` | `count`, `seed` | Bentuk abstrak mengambang di sekitar judul |
+| `rings` | – | Teknologi, sains, atom |
+
+**Video/footage sendiri (`data.video`)**: `"video": "clip/a.mp4"` atau `{src, start, duration, audio, speed}`. Engine mengekstrak frame sesuai waktu scene; `audio: true` memakai suara klip sebagai audio scene (talking head). `videoShade` (0–1) menggelapkan klip agar teks terbaca.
+
+**Overlay (layout apa pun)**: `neon` `{lines, chevrons, position: top|upper|center|lower, color}` (teks neon berkedip menyala), `labels` `{items, position, color, at, gap}` (label kata bergantian), `arc` (busur cahaya; `true` atau warna), `sticker` (emoji/gambar `{src, x, y, size, rot, at}`), `lowerThird` `{title, sub}`, `frame` (bingkai di atas foto).
+
 | layout | Data khusus | Untuk |
 |---|---|---|
 | `hero` | `emoji`, `kicker`, `title`, `highlight`, `subtitle` | Hook, judul bagian |
@@ -134,6 +154,8 @@ Per scene `data` (umum): `layout`, `kicker`, `title`, `highlight` (kata/array ka
 | `poster` | `lines`: string atau `{t, c, s, x, at}` (`c`: indeks warna, `"white"`, atau hex; `s`: skala), `align`, `position`, `image` | Tipografi poster menghentak (hype) |
 | `photo` | sama dengan poster + `image` wajib, `pan` | Foto/still footage full layar + teks di samping subjek |
 | `lockup` | `logos` (path gambar atau emoji), `lines`, `subtitle` | Pembuka/penutup acara, logo |
+| `host` | `video` (talking head) atau `character`, plus overlay | Pembawa acara/presenter dengan motion graphic di sekitarnya |
+| `gallery` | `images`, `columns`, `focus` (indeks), `focusAt` | Grid foto, lalu satu disorot |
 | `outro` | `cta`, `ctaIcon`, karakter opsional | Ajakan follow + confetti |
 
 Layout apa pun yang diberi `character` otomatis jadi dua kolom (karakter + isi). Pose karakter berpindah mulus kalau tokoh yang sama muncul di scene berikutnya. Contoh lengkap: `templates/modern-2d/video.json` (edukasi berkarakter) dan `video.hype.json` (promo).

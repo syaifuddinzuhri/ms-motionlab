@@ -276,8 +276,19 @@ async function main() {
     let audio = null, words = [], aDur = 0;
     const narration = (sc.narration || "").trim();
     const sceneVoice = { ...voiceOpts, ...(sc.voice ? { voice: sc.voice } : {}), ...(sc.rate ? { rate: sc.rate } : {}), ...(sc.pitch ? { pitch: sc.pitch } : {}) };
+    const vclip = sc.data && sc.data.video ? (typeof sc.data.video === "string" ? { src: sc.data.video } : sc.data.video) : null;
     if (sc.audio) {
       audio = path.resolve(projectDir, sc.audio);
+      aDur = mediaDuration(audio);
+    } else if (vclip && vclip.audio) {
+      // suara asli klip (talking-head/wawancara): potong segmen yang sama dengan frame video
+      const src = path.resolve(projectDir, vclip.src), st = vclip.start || 0;
+      if (!fs.existsSync(src)) die(`Video scene ${i + 1} tidak ditemukan: ${vclip.src}`);
+      const len = vclip.duration || sc.duration || Math.max(0.5, mediaDuration(src) - st);
+      const key = crypto.createHash("md5").update([src, fs.statSync(src).mtimeMs, st, len].join("|")).digest("hex").slice(0, 10);
+      fs.mkdirSync(path.join(workDir, "clips"), { recursive: true });
+      audio = path.join(workDir, "clips", `a-${key}.wav`);
+      if (!fs.existsSync(audio)) runFfmpeg(["-ss", String(st), "-t", String(len), "-i", src, "-vn", "-ac", "2", "-ar", "48000", audio], "audio klip");
       aDur = mediaDuration(audio);
     } else if (narration && !args["no-tts"]) {
       log(`TTS scene ${i + 1}/${cfg.scenes.length}: ${narration.slice(0, 50)}${narration.length > 50 ? "…" : ""}`);
@@ -286,13 +297,33 @@ async function main() {
     } else if (narration) {
       aDur = narration.split(/\s+/).length / 2.4; // ±145 kata/menit
     }
-    const delay = sc.audioDelay ?? 0.15;
+    const delay = sc.audioDelay ?? (vclip && vclip.audio ? 0 : 0.15);
     const dur = sc.duration ?? Math.max(sc.minDuration ?? 1.5, aDur + delay + pad);
     const capText = sc.caption === false ? "" : (typeof sc.caption === "string" ? sc.caption : narration);
     const capWords = capText ? alignWords(capText, words, aDur).map((w) => ({ ...w, start: w.start + cursor + delay, end: w.end + cursor + delay })) : [];
     scenes.push({ index: i, id: sc.id || `s${i + 1}`, start: cursor, duration: dur, audio, audioStart: cursor + delay, narration, data: sc.data || {}, sfx: sc.sfx || [],
       chunks: capCfg.enabled && sc.captions !== false ? chunkWords(capWords, sc.maxWords || capCfg.maxWords) : [] });
     cursor += dur;
+  }
+  // klip video (footage, talking-head, B-roll): ekstrak frame sesuai fps render → deterministik, tanpa codec browser
+  for (const s of scenes) {
+    const v = s.data.video;
+    if (!v) continue;
+    const vid = typeof v === "string" ? { src: v } : v;
+    const src = path.resolve(projectDir, vid.src);
+    if (!fs.existsSync(src)) die(`Video tidak ditemukan: ${vid.src}`);
+    const st = vid.start || 0, speed = vid.speed || 1;
+    const key = crypto.createHash("md5").update([src, fs.statSync(src).mtimeMs, st, s.duration, speed, fps, W, H].join("|")).digest("hex").slice(0, 10);
+    const dir = path.join(workDir, "clips", key);
+    if (!fs.existsSync(path.join(dir, "done"))) {
+      fs.mkdirSync(dir, { recursive: true });
+      log(`Ekstrak frame video: ${vid.src}`);
+      runFfmpeg(["-ss", String(st), "-t", ((s.duration + 0.3) * speed).toFixed(3), "-i", src, "-an",
+        "-vf", `setpts=PTS/${speed},fps=${fps},scale=${W}:${H}:force_original_aspect_ratio=increase,crop=${W}:${H}`, "-q:v", "3", path.join(dir, "%05d.jpg")], "frame video");
+      fs.writeFileSync(path.join(dir, "done"), "1");
+    }
+    const count = fs.readdirSync(dir).filter((f) => f.endsWith(".jpg")).length;
+    s.data = { ...s.data, videoFrames: { dir: path.relative(projectDir, dir).split(path.sep).join("/"), count, fps } };
   }
   const total = cfg.duration || cursor;
   log(`Durasi total ${total.toFixed(2)} dtk, ${scenes.length} scene, ${W}x${H} @${fps}fps${preview ? " (preview)" : ""}`);

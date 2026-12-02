@@ -7,7 +7,7 @@
 //   const tr = createTransitions({ palette: P, root: wrapperEl });  // di setup()
 //   bg.frame(t, cam); tr.frame(ctx);                                // di frame()
 //
-// Background : mesh | aurora | grid | dots | waves | shapes | network | notebook | spotlight | gradient | newsprint | lights
+// Background : mesh | aurora | grid | dots | waves | shapes | network | notebook | spotlight | gradient | newsprint | lights | techgrid | stage | studio
 // Transisi   : wipe | wipe-up | diagonal | circle | slices | blinds | pixel | ink | zoom | whip | push | glitch | flare | rgb | paper | fade | cut
 // Dekorasi   : createConfetti, createLiquid (cairan 3D mengkilap), marker, newsprintURL
 import { clamp, lerp, ease, seeded } from "./anim.js";
@@ -105,7 +105,7 @@ export function newsprintURL(w = innerWidth, h = innerHeight, { dark = true, see
 }
 
 // ---------- background ----------
-export const BACKGROUNDS = ["mesh", "aurora", "grid", "dots", "waves", "shapes", "network", "notebook", "spotlight", "gradient", "newsprint", "lights"];
+export const BACKGROUNDS = ["mesh", "aurora", "grid", "dots", "waves", "shapes", "network", "notebook", "spotlight", "gradient", "newsprint", "lights", "techgrid", "stage", "studio"];
 
 export function createBackground(parent, { style = "mesh", palette: pal = "edu", seed = 7, intensity = 1, noise = true } = {}) {
   const P = pal.colors ? pal : palette(pal);
@@ -286,6 +286,40 @@ export function createBackground(parent, { style = "mesh", palette: pal = "edu",
       paper.style.transform = `scale(${1.04 + Math.sin(t * 0.2) * 0.02}) translate(${cam.x * 0.3}vmin,${cam.y * 0.3}vmin) rotate(${Math.sin(t * 0.15) * 0.6}deg)`;
       sw.forEach((e, i) => { e.style.transform = `rotate(${(i ? 8 : -10) + Math.sin(t * 0.5 + i) * 2}deg) translateX(${Math.sin(t * 0.3 + i * 2) * 4}%)`; });
     };
+  }
+
+  if (style === "techgrid") {
+    parent.style.background = `linear-gradient(180deg,${shade(P.bg[0], -0.3)},${P.bg[0]})`;
+    const glow = add(`left:-10%;right:-10%;bottom:-20%;height:85%;background:radial-gradient(ellipse at 50% 100%,${rgba(c3 || c2, 0.85)},${rgba(c3 || c2, 0.25)} 40%,rgba(0,0,0,0) 72%)`);
+    const gs = Math.round(u * (portrait ? 0.11 : 0.09));
+    const grid = add(`inset:-10%;background-image:linear-gradient(rgba(255,255,255,.22) 1.5px,transparent 1.5px),linear-gradient(90deg,rgba(255,255,255,.22) 1.5px,transparent 1.5px);
+      background-size:${gs}px ${gs}px;-webkit-mask:radial-gradient(ellipse at 50% 60%,#000 30%,transparent 80%)`);
+    draw = (t, cam) => {
+      glow.style.opacity = 0.8 + 0.2 * Math.sin(t * 0.9);
+      grid.style.transform = `translate(${cam.x * 0.5}vmin,${(t * 0.6) % (gs / u * 100) * 0 + cam.y * 0.3}vmin) scale(${1 + Math.sin(t * 0.2) * 0.02})`;
+    };
+  }
+
+  // panggung gelap: lampu gantung di atas, kerucut cahaya, genangan cahaya di lantai
+  if (style === "stage") {
+    parent.style.background = `radial-gradient(ellipse at 50% 45%,#1b1b1f,#050506 75%)`;
+    const cw = portrait ? 78 : 46;
+    const cone = add(`left:50%;top:3%;width:${cw}vw;height:${portrait ? 82 : 90}%;margin-left:-${cw / 2}vw;
+      background:linear-gradient(180deg,rgba(255,255,255,.34),rgba(255,255,255,.08) 70%,rgba(255,255,255,0));clip-path:polygon(43% 0,57% 0,100% 100%,0 100%);filter:blur(${Math.round(u * 0.02)}px)`);
+    const lamp = add(`left:50%;top:1.2%;width:${portrait ? 15 : 9}vmin;height:2.4vmin;margin-left:-${portrait ? 7.5 : 4.5}vmin;border-radius:0 0 3vmin 3vmin;
+      background:linear-gradient(#3a3a40,#16161a);box-shadow:0 1.6vmin 4vmin 1vmin rgba(255,255,255,.55)`);
+    add(`left:50%;top:0;width:.5vmin;height:1.3%;background:#333`);
+    const floor = add(`left:50%;bottom:${portrait ? 14 : 4}%;width:${portrait ? 95 : 60}vw;height:${portrait ? 14 : 22}vh;margin-left:-${portrait ? 47.5 : 30}vw;border-radius:50%;
+      background:radial-gradient(ellipse,rgba(255,255,255,.3),rgba(255,255,255,.08) 45%,rgba(255,255,255,0) 70%)`);
+    draw = (t) => { const f = 0.93 + 0.07 * Math.sin(t * 1.3) * Math.sin(t * 0.7); cone.style.opacity = f; floor.style.opacity = f; lamp.style.opacity = 1; };
+  }
+  // backdrop studio foto polos (warna dari CSS var --studio, bisa diganti per scene lewat data.bgColor)
+  if (style === "studio") {
+    parent.style.background = `var(--studio, ${shade(c2, -0.35)})`;
+    const lightPool = add(`inset:0;background:radial-gradient(ellipse at 50% 40%,rgba(255,255,255,.22),rgba(255,255,255,0) 60%)`);
+    add(`inset:0;background:radial-gradient(ellipse at 50% 50%,rgba(0,0,0,0) 55%,rgba(0,0,0,.35))`);
+    add(`left:0;right:0;bottom:0;height:30%;background:linear-gradient(180deg,rgba(0,0,0,0),rgba(0,0,0,.18))`);
+    draw = (t, cam) => { lightPool.style.transform = `translate(${cam.x * 0.4}vmin,${cam.y * 0.3}vmin)`; };
   }
 
   if (style === "lights") {

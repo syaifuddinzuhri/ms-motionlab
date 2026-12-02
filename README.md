@@ -54,11 +54,13 @@ skills/ms-motionlab/
                            editing-audio-retensi, genre-horor-mitos-nusantara
   engine/                  render.mjs + lib/anim.js, fx.js (efek film), kinetic.js (teks),
                            lowpoly.js (Three.js), modern.js (background, transisi, palet),
-                           character.js (karakter 2D ber-rig + lip-sync), viz.js (chart animatif)
+                           character.js (karakter 2D ber-rig + lip-sync), viz.js (chart animatif),
+                           mg3d.js (motion graphic 3D: teks 3D, piala, globe, grafik 3D, dll.)
   templates/
     cinematic-2d/          cerita sinematik berlapis (contoh: Shorts horor Sandekala)
     lowpoly-3d/            contoh animasi serial 3D (karakter, desa, kamera)
-    modern-2d/             motion graphic modern: karakter, dialog, chart, timeline, kartu kaca;
+    modern-2d/             motion graphic modern: karakter, dialog, chart, timeline, kartu kaca,
+                           objek 3D (data.three), footage/talking head + overlay neon;
                            video.hype.json = gaya promo/event (poster, flare, RGB split, cairan 3D)
     motion-2d/             contoh explainer edukasi klasik (judul, poin, angka, gambar)
 ```

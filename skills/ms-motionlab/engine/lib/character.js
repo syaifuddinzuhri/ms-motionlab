@@ -17,7 +17,7 @@ import { shade } from "./modern.js";
 export const SKIN = { terang: "#f3cfae", kuning: "#e9b98f", sawo: "#d19a6a", coklat: "#a86b3c", gelap: "#7a4a2a" };
 
 export const CAST = {
-  guru:     { skin: SKIN.sawo, hair: "hijab", hairColor: "#1f8a8a", outfit: "kemeja", shirt: "#f4a261", pants: "#264653", skirt: true, glasses: true },
+  guru:     { skin: SKIN.sawo, hair: "hijab", hairColor: "#1f8a8a", outfit: "kemeja", shirt: "#4361ee", pants: "#264653", skirt: true, glasses: true },
   siswa:    { skin: SKIN.kuning, hair: "short", hairColor: "#1b1b1f", outfit: "kemeja", shirt: "#f7f9fc", pants: "#1d3557" },
   siswi:    { skin: SKIN.kuning, hair: "hijab", hairColor: "#f7f9fc", outfit: "kemeja", shirt: "#f7f9fc", pants: "#1d3557", skirt: true },
   ilmuwan:  { skin: SKIN.terang, hair: "curly", hairColor: "#3b2a20", outfit: "coat", shirt: "#4361ee", pants: "#2b2d42", glasses: true },
