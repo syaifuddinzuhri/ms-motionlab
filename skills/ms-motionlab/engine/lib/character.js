@@ -79,6 +79,7 @@ const EXPR = {
 let UID = 0;
 export function createCharacter(opts = {}) {
   const o = { skin: SKIN.kuning, hair: "short", hairColor: "#1b1b1f", outfit: "shirt", shirt: "#4cc9f0", pants: "#2b2d42", shoes: "#26232f", accent: "#ffd166", ...opts };
+  if (SKIN[o.skin]) o.skin = SKIN[o.skin];   // boleh nama: "sawo", "terang", …
   const id = "ch" + ++UID;
   const ns = "http://www.w3.org/2000/svg";
   const skinD = shade(o.skin, -0.16), shirtD = shade(o.shirt, -0.22), hairD = shade(o.hairColor, -0.25);

@@ -185,7 +185,8 @@ function getChar(id) {
 }
 // daftar karakter di scene: data.character (string/obj) atau data.characters (array)
 function charsOf(d, layout) {
-  const raw = d.characters || (d.character ? [d.character] : []);
+  const fromLines = d.lines ? [...new Set(d.lines.map((l) => l.who).filter((w) => w && w !== "narator"))] : [];
+  const raw = d.characters || (d.character ? [d.character] : fromLines);
   return raw.map((c, i) => {
     const o = typeof c === "string" ? { id: c } : { ...c };
     const side = d.side || "left";
@@ -197,8 +198,16 @@ function charsOf(d, layout) {
   });
 }
 
+// mode dialog: baris yang sedang diucapkan & keadaan terakhir tiap tokoh
+function lineAt(d, local) {
+  if (!d.lines) return null;
+  return d.lines.find((l) => local >= l.start - 0.05 && local <= l.end + 0.1) || null;
+}
+function lastLineOf(d, who, local) {
+  let r = null; for (const l of d.lines || []) if (l.who === who && l.start - 0.05 <= local) r = l; return r;
+}
 function build(sc) {
-  const d = sc.data, L = d.layout || "hero";
+  const d = sc.data, L = d.layout || (d.lines ? "talk" : "hero");
   stage.innerHTML = "";
   S = { parts: [], title: null, hl: [], vizzes: [], chars: [], bubble: null, chips: [], media: null, cta: null, emoji: null, lines: [], photo: null, L };
   const chars = charsOf(d, L);
@@ -635,9 +644,22 @@ window.video = {
     if (liquid) liquid.frame(t, d.liquid ? ease.inOutQuad(clamp(local / 0.6)) * ease.inOutQuad(clamp((dur - local) / 0.4)) : 0);
     confetti.frame(local, { at: 1.75, x: 0.5, y: 0.45, active: S.L === "outro" || !!d.confetti });
     // karakter: masuk (pop/slide), pose, ekspresi, lip-sync
+    const cur = lineAt(d, local);
     S.chars.forEach((c, i) => {
       const inst = getChar(c.id);
-      inst.frame(t, { action: c.action, expression: c.expression, talk: c.talk, prev: c.prev, local, facing: c.facing, lookX: c.lookX });
+      let st = { action: c.action, expression: c.expression, talk: c.talk, prev: c.prev, local, facing: c.facing, lookX: c.lookX };
+      if (d.lines) {
+        const mine = lastLineOf(d, c.id, local), speaking = !!cur && cur.who === c.id;
+        st.talk = speaking;
+        if (mine && mine.expr) st.expression = mine.expr;
+        const fresh = mine && (speaking || local < mine.end + 0.8);   // pose bertahan sebentar setelah selesai bicara
+        if (mine && mine.action && fresh) st.action = mine.action; else if (!speaking && S.L === "talk") st.action = "idle";
+        if (cur && !speaking && cur.who !== "narator") {   // pendengar menoleh ke pembicara
+          const si = S.chars.findIndex((o) => o.id === cur.who);
+          if (si >= 0) st.lookX = si > i ? 1 : -1;
+        }
+      }
+      inst.frame(t, st);
       const q = c.enter ? clamp((local - 0.05 - i * 0.15) / 0.7) : 1, k = ease.outBack(q);
       const dir = (S.L === "talk" ? (i === 0 ? -1 : 1) : (d.side === "right" ? 1 : -1));
       c.wrap.style.transform = `translateX(${(1 - ease.outExpo(q)) * dir * 30}vmin) scale(${0.9 + 0.1 * k})`;

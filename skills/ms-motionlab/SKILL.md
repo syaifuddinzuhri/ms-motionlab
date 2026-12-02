@@ -82,6 +82,7 @@ Ikuti `references/sinematik.md` (standar default, user nggak perlu memintanya) d
    - **`ambience`** + **`autoSfx: true`** supaya video tidak pernah sunyi
    - Satu scene = satu kalimat/ide. Tiap scene: lokasi/waktu, `shot` (wide/medium/close), `move`, `transition`, `text` (kata kunci 2–5 kata, bukan salinan narasi)
    - `modern-2d`: isi `palette`, `background`, `cast` (karakter), dan `data.layout` per scene (lihat `references/render-engine.md` bagian "Template modern-2d"). Ganti layout tiap scene (hero → viz → talk → cards → outro) supaya visual tidak monoton
+   - **Cerita bertokoh / percakapan**: pakai `lines` (mode dialog) alih-alih `narration`: tiap baris punya `who`, `text`, `expr`, `action`, dan suara tokoh diatur di `cast` (voice/pitch/rate). Utamakan dialog; narator cukup untuk pembuka babak dan transisi waktu. Contoh: `templates/modern-2d/video.dialog.json`
 4. Ubah `scene.html` hanya kalau butuh lokasi/objek baru. Template sudah membawa kamera bergerak, kedalaman, efek film, dan teks kinetik.
 5. **Cek still** di 5–8 titik → lihat gambarnya → perbaiki (terlalu gelap, tokoh tertutup caption, teks bertabrakan, komposisi kosong). Ulangi sampai rapi.
 6. Render `--preview`, cek beberapa frame dan level audio, lalu render final. Kirim `.mp4` + `.srt` ke user, plus judul/deskripsi/tag (Langkah 6).

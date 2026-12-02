@@ -68,6 +68,30 @@ Daftar suara: `node <engine>/render.mjs voices id-ID` (ganti locale sesuai bahas
 ```
 Durasi tiap scene otomatis ngikut panjang suara, jadi visual selalu sinkron dengan narasi.
 
+### Mode dialog (`lines`)
+Untuk cerita bertokoh, ganti `narration` dengan `lines`: beberapa baris dari tokoh berbeda dalam satu scene. Tiap baris dapat TTS sendiri, diputar berurutan, dan durasi scene mengikuti total dialog.
+```jsonc
+"lineGap": 0.3,                       // jeda antar-baris (dtk), bisa ditimpa per baris dengan "gap"
+"cast": {                             // suara + label caption per tokoh (di modern-2d juga tampilan karakter)
+  "ibu":  { "voice": "id-ID-GadisNeural", "pitch": "-4Hz", "name": "Ibu", "color": "#ffb36b" },
+  "raka": { "voice": "id-ID-ArdiNeural", "pitch": "+12Hz", "rate": "+8%", "name": "Raka" },
+  "sari": { "voice": "id-ID-GadisNeural", "pitch": "+28Hz", "rate": "+6%", "name": "Sari" }
+},
+"scenes": [{
+  "id": "token", "data": { "characters": ["ibu", "raka"] },
+  "lines": [
+    { "who": "ibu",  "text": "Raka! Beliin token dulu.", "expr": "serious", "action": "point-right" },
+    { "who": "raka", "text": "Bentar to, Bu.", "expr": "neutral", "action": "shrug", "sfx": [{ "synth": "pop" }] },
+    { "who": "narator", "text": "Raka lalu punya ide jahil." }       // "narator" atau tokoh tanpa cast = suara utama
+  ]
+}]
+```
+- Per baris: `who`, `text`, `expr`, `action`, `voice`/`rate`/`pitch` (timpa cast), `audio` (rekaman sendiri), `caption` (teks beda / `false`), `gap`, `sfx` (waktu relatif ke awal baris).
+- Indonesia baru punya dua suara Edge (`id-ID-ArdiNeural` pria, `id-ID-GadisNeural` wanita). Bedakan tokoh dengan `pitch` (anak +20…+30Hz, remaja +8…+14Hz, orang tua −4…−12Hz) dan `rate`.
+- Caption diberi label nama pembicara (warna dari `cast[who].color`); matikan dengan `"captions": { "speakers": false }`. Label juga masuk ke `.srt`.
+- Hening di ekor file TTS dibuang, jadi obrolan terasa rapat. Tambah `gap` untuk jeda dramatis.
+- `scene.html` menerima `data.lines` = `[{ who, text, start, end, expr, action, words }]` (detik relatif ke awal scene) untuk menggerakkan tokoh. `modern-2d` sudah memakainya: layout otomatis `talk`, tokoh diambil dari `who` kalau `characters` kosong, mulut hanya bergerak di pembicara, ekspresi/pose ikut baris terakhir tokoh itu, pendengar menoleh ke pembicara.
+
 ## Kontrak scene.html
 ```js
 window.video = {
@@ -158,7 +182,7 @@ Per scene `data` (umum): `layout`, `kicker`, `title`, `highlight` (kata/array ka
 | `gallery` | `images`, `columns`, `focus` (indeks), `focusAt` | Grid foto, lalu satu disorot |
 | `outro` | `cta`, `ctaIcon`, karakter opsional | Ajakan follow + confetti |
 
-Layout apa pun yang diberi `character` otomatis jadi dua kolom (karakter + isi). Pose karakter berpindah mulus kalau tokoh yang sama muncul di scene berikutnya. Contoh lengkap: `templates/modern-2d/video.json` (edukasi berkarakter) dan `video.hype.json` (promo).
+Layout apa pun yang diberi `character` otomatis jadi dua kolom (karakter + isi). Pose karakter berpindah mulus kalau tokoh yang sama muncul di scene berikutnya. Contoh lengkap: `templates/modern-2d/video.json` (edukasi berkarakter), `video.dialog.json` (dialog antar-tokoh, mode `lines`), dan `video.hype.json` (promo).
 
 ## Template cinematic-2d (data per scene)
 ```jsonc

@@ -42,6 +42,7 @@ const TIME = {
 };
 
 const NS = "http://www.w3.org/2000/svg";
+let FIGN = 0;
 let VW = 1000, VH = 1000, HZ = 620, cfg, timeline, fx, mood, shots = [], textEls = [];
 
 // ---------- generator bentuk (SVG string) ----------
@@ -83,7 +84,7 @@ function figure(kind, x, base, h, P) {
       <path d="M${x + h * 0.14} ${base - h * 0.62} Q${x + h * 0.2} ${base - h * 0.4} ${x + h * 0.18} ${base - h * 0.25}" stroke="#bfc3b8" stroke-width="${h * 0.025}" fill="none" opacity=".7"/></g>`;
   }
   // manusia: siluet halus + cahaya tepi (rim light) dari satu sisi + cahaya latar lembut
-  const kid = kind === "anak", hs = kid ? 0.105 : 0.075, id = "f" + Math.round(x * 7 + base);
+  const kid = kind === "anak", hs = kid ? 0.105 : 0.075, id = "f" + (FIGN++);   // unik per dokumen: gradient di shot tersembunyi tak bisa dipinjam shot lain
   const shirt = P.shirt || "#7a1f1f", c = P.fg;
   const g = (k, col) => `<linearGradient id="${id}${k}" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="${col}"/><stop offset=".72" stop-color="${col}"/><stop offset="1" stop-color="${P.glow}" stop-opacity=".9"/></linearGradient>`;
   const hy = base - h * (1 - hs), sh = base - h * (0.8 - hs * 0.4), hip = base - h * 0.43;

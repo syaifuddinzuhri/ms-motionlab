@@ -1,0 +1,128 @@
+{
+  "title": "Contoh Mode Dialog",
+  "output": "contoh-dialog",
+  "format": "16:9",
+  "fps": 30,
+  "scene": "scene.html",
+  "palette": "sunset",
+  "background": "mesh",
+  "mood": "none",
+  "ambience": "hangat",
+  "autoSfx": true,
+  "voice": "id-ID-ArdiNeural",
+  "lineGap": 0.3,
+  "cast": {
+    "ibu": {
+      "hair": "hijab",
+      "outfit": "batik",
+      "shirt": "#d9822b",
+      "voice": "id-ID-GadisNeural",
+      "pitch": "-4Hz",
+      "name": "Ibu",
+      "color": "#ffb36b",
+      "hairColor": "#7a4e9c"
+    },
+    "raka": {
+      "hair": "spiky",
+      "outfit": "hoodie",
+      "shirt": "#3b5bdb",
+      "voice": "id-ID-ArdiNeural",
+      "pitch": "+12Hz",
+      "rate": "+8%",
+      "name": "Raka",
+      "color": "#8fb4ff"
+    },
+    "sari": {
+      "hair": "ponytail",
+      "outfit": "shirt",
+      "shirt": "#e64980",
+      "skin": "sawo",
+      "scale": 0.8,
+      "voice": "id-ID-GadisNeural",
+      "pitch": "+28Hz",
+      "rate": "+6%",
+      "name": "Sari",
+      "color": "#ff9ec4"
+    }
+  },
+  "captions": {
+    "bottom": 0.05,
+    "maxWords": 7
+  },
+  "scenes": [
+    {
+      "id": "token",
+      "data": {
+        "characters": [
+          "ibu",
+          "raka"
+        ]
+      },
+      "lines": [
+        {
+          "who": "ibu",
+          "text": "Raka! Tokennya bunyi terus itu, beliin dulu sana.",
+          "expr": "serious",
+          "action": "point-right"
+        },
+        {
+          "who": "raka",
+          "text": "Bentar to, Bu. Lagi seru ini.",
+          "expr": "neutral",
+          "action": "shrug"
+        },
+        {
+          "who": "ibu",
+          "text": "Sekarang! Kembaliannya boleh kamu simpan.",
+          "expr": "happy",
+          "action": "hips",
+          "sfx": [
+            {
+              "synth": "pop",
+              "at": 0.1
+            }
+          ]
+        },
+        {
+          "who": "raka",
+          "text": "Siap, Bu!",
+          "expr": "excited",
+          "action": "thumbs"
+        }
+      ]
+    },
+    {
+      "id": "pentol",
+      "data": {
+        "characters": [
+          "raka",
+          "sari"
+        ]
+      },
+      "lines": [
+        {
+          "who": "sari",
+          "text": "Kak, aku ikut! Beliin pentol ya.",
+          "expr": "excited",
+          "action": "wave"
+        },
+        {
+          "who": "raka",
+          "text": "Nggak. Uangnya buat main PS.",
+          "expr": "serious",
+          "action": "hips"
+        },
+        {
+          "who": "sari",
+          "text": "Huu... Kakak pelit!",
+          "expr": "sad",
+          "action": "idle"
+        },
+        {
+          "who": "narator",
+          "text": "Raka lalu punya ide jahil."
+        }
+      ]
+    }
+  ]
+}

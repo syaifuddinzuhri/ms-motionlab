@@ -170,6 +170,7 @@ const CAPTION_CSS = (c, W, H) => `
   text-shadow:${c.shadow ? "0 " + Math.round(W * 0.004) + "px " + Math.round(W * 0.012) + "px rgba(0,0,0,.55)" : "none"};
   ${c.uppercase ? "text-transform:uppercase;" : ""}}
 #__cap .w{display:inline-block;margin:0 .12em;transition:none}
+#__cap .who{display:block;font-size:.62em;letter-spacing:.06em;margin-bottom:.1em;color:${c.highlight}}
 #__cap .w.on{color:${c.highlight};${c.pop ? "transform:scale(1.08);" : ""}}
 `;
 
@@ -272,8 +273,51 @@ async function main() {
 
   const scenes = [];
   let cursor = 0;
+  // Mode dialog: scene.lines = [{ who, text, expr, action, voice, rate, pitch, audio, gap, caption }]
+  // Suara tiap tokoh diambil dari cfg.cast[who] (voice/rate/pitch), bisa ditimpa per baris.
+  const castCfg = cfg.cast || {};
+  const lineGap = cfg.lineGap ?? 0.3;
+  async function buildDialog(sc, i, start) {
+    const delay = sc.audioDelay ?? 0.15;
+    let at = delay;
+    const audios = [], lines = [], capWords = [], chunks = [];
+    for (const [k, ln] of sc.lines.entries()) {
+      const who = ln.who || "narator", c = castCfg[who] || {};
+      const v = { ...voiceOpts, ...(c.voice ? { voice: c.voice } : {}), ...(c.rate ? { rate: c.rate } : {}), ...(c.pitch ? { pitch: c.pitch } : {}),
+        ...(ln.voice ? { voice: ln.voice } : {}), ...(ln.rate ? { rate: ln.rate } : {}), ...(ln.pitch ? { pitch: ln.pitch } : {}) };
+      const text = (ln.text || "").trim();
+      let file = null, words = [], d = 0;
+      if (ln.audio) { file = path.resolve(projectDir, ln.audio); d = mediaDuration(file); }
+      else if (text && !args["no-tts"]) {
+        log(`TTS scene ${i + 1}/${cfg.scenes.length} [${who}]: ${text.slice(0, 44)}${text.length > 44 ? "…" : ""}`);
+        const r = await tts(text, v, path.join(workDir, "tts")); file = r.audio; words = r.words; d = mediaDuration(file);
+        if (words.length) d = Math.min(d, words[words.length - 1].end + 0.12);   // buang hening di ekor TTS biar obrolan rapat
+      } else if (text) d = text.split(/\s+/).length / 2.4;
+      if (k > 0) at += ln.gap ?? lineGap;
+      if (file) audios.push({ file, at: start + at });
+      const cap = ln.caption === false ? "" : (typeof ln.caption === "string" ? ln.caption : text);
+      const ws = cap ? alignWords(cap, words, d).map((w) => ({ ...w, start: w.start + start + at, end: w.end + start + at })) : [];
+      if (capCfg.enabled && sc.captions !== false && ws.length) {
+        const label = capCfg.speakers === false || who === "narator" ? null : (c.name || who.charAt(0).toUpperCase() + who.slice(1));
+        chunkWords(ws, sc.maxWords || capCfg.maxWords).forEach((ch) => chunks.push({ ...ch, who, label, color: c.captionColor || c.color || null }));
+      }
+      capWords.push(...ws);
+      lines.push({ who, text, start: at, end: at + d, expr: ln.expr, action: ln.action, bubble: ln.bubble, look: ln.look, words: ws.map((w) => ({ start: w.start - start, end: w.end - start })) });
+      for (const fx of ln.sfx || []) (sc.sfx = sc.sfx || []).push({ ...fx, at: at + (fx.at || 0) });
+      at += d;
+    }
+    const dur = sc.duration ?? Math.max(sc.minDuration ?? 1.5, at + pad);
+    const narration = sc.lines.map((l) => l.text).join(" ");
+    return { scene: { index: i, id: sc.id || `s${i + 1}`, start, duration: dur, audio: null, audios, narration,
+      data: { ...(sc.data || {}), lines }, sfx: sc.sfx || [], chunks } };
+  }
   for (const [i, sc] of (cfg.scenes || []).entries()) {
     let audio = null, words = [], aDur = 0;
+    if (Array.isArray(sc.lines) && sc.lines.length) {
+      const r = await buildDialog(sc, i, cursor);
+      scenes.push(r.scene); cursor += r.scene.duration;
+      continue;
+    }
     const narration = (sc.narration || "").trim();
     const sceneVoice = { ...voiceOpts, ...(sc.voice ? { voice: sc.voice } : {}), ...(sc.rate ? { rate: sc.rate } : {}), ...(sc.pitch ? { pitch: sc.pitch } : {}) };
     const vclip = sc.data && sc.data.video ? (typeof sc.data.video === "string" ? { src: sc.data.video } : sc.data.video) : null;
@@ -368,7 +412,7 @@ async function main() {
         if (key !== lastKey) {
           lastKey = key;
           box.style.visibility = ch ? "visible" : "hidden";
-          box.innerHTML = ch ? ch.words.map((w) => `<span class="w${karaoke && t >= w.start && t < w.end ? " on" : ""}">${w.text.replace(/</g, "&lt;")}</span>`).join("") : "";
+          box.innerHTML = ch ? (ch.label ? `<span class="who"${ch.color ? ` style="color:${ch.color}"` : ""}>${ch.label}</span>` : "") + ch.words.map((w) => `<span class="w${karaoke && t >= w.start && t < w.end ? " on" : ""}">${w.text.replace(/</g, "&lt;")}</span>`).join("") : "";
         }
         await new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r)));
       };
@@ -454,6 +498,12 @@ async function main() {
   let idx = 1;
   const addInput = (file, extra = []) => { inputs.push(...extra, "-i", file); return idx++; };
   for (const s of scenes) {
+    for (const a of s.audios || []) {
+      if (a.at > to + 0.5) continue;
+      const i = addInput(a.file);
+      const ms = Math.max(0, Math.round((a.at - from) * 1000));
+      filters.push(`[${i}:a]aresample=48000,aformat=channel_layouts=stereo,adelay=${ms}|${ms}[v${i}]`); voiceLabels.push(`[v${i}]`);
+    }
     if (s.audio) {
       const i = addInput(s.audio);
       const ms = Math.max(0, Math.round((s.audioStart - from) * 1000));
@@ -500,7 +550,7 @@ async function main() {
   }
 
   // 5) File subtitle .srt
-  const srt = scenes.flatMap((s) => s.chunks).map((c, i) => `${i + 1}\n${srtTime(c.start - from)} --> ${srtTime(c.end + 0.2 - from)}\n${c.words.map((w) => w.text).join(" ")}\n`).join("\n");
+  const srt = scenes.flatMap((s) => s.chunks).map((c, i) => `${i + 1}\n${srtTime(c.start - from)} --> ${srtTime(c.end + 0.2 - from)}\n${c.label ? c.label + ": " : ""}${c.words.map((w) => w.text).join(" ")}\n`).join("\n");
   if (srt) fs.writeFileSync(out.replace(/\.mp4$/, ".srt"), srt);
   log(`Selesai dalam ${Math.round((Date.now() - t0) / 1000)} dtk → ${out}`);
 }
