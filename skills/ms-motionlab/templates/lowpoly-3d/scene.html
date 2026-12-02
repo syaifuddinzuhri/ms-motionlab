@@ -1,0 +1,102 @@
+<!doctype html>
+<html>
+<head>
+<meta charset="utf-8">
+<link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@800;900&display=swap" rel="stylesheet">
+<script type="importmap">{ "imports": { "three": "/_engine/node_modules/three/build/three.module.js" } }</script>
+<style>
+  html,body{margin:0;background:#cfd8e3;overflow:hidden}
+  #hud{position:fixed;left:4.5%;top:7%;display:flex;flex-direction:column;gap:12px;font-family:Montserrat,Arial,sans-serif;z-index:10}
+  .badge{background:rgba(40,48,60,.72);color:#fff;font-weight:900;padding:.25em .6em;border-radius:.35em;font-size:3.2vmin;width:max-content}
+  .clock{background:rgba(40,48,60,.72);color:#fff;border-radius:.35em;padding:.2em .6em;text-align:center;width:max-content;opacity:0}
+  .clock b{display:block;font-size:5.6vmin;line-height:1}.clock small{font-size:1.9vmin;letter-spacing:.08em}
+</style>
+</head>
+<body>
+<div id="hud"><div class="badge" id="badge"></div><div class="clock" id="clock"><b id="clockT">07:30</b><small>HARI PERTAMA</small></div></div>
+<script type="module">
+import * as L from "/_engine/lib/lowpoly.js";
+import { ease, clamp, keyframes, inOut, seeded } from "/_engine/lib/anim.js";
+const { THREE } = L;
+
+let S, kades, posts = [], roof, clouds = [];
+
+window.video = {
+  async setup({ config, width, height }) {
+    document.getElementById("badge").textContent = config.hud?.badge || "";
+    S = L.createStage({ width, height, sky: "#c9d3df", fogNear: 60, fogFar: 220 });
+    const { scene } = S;
+    scene.add(L.terrain({ size: 400, segments: 110, amp: 1.4 }));
+    scene.add(L.ground({ radius: 9 }));
+    const road = L.path({ length: 60, width: 3.2 }); road.position.set(0, 0.031, 18); scene.add(road);
+
+    [[-60, -140, 70, 50], [10, -170, 85, 60], [80, -150, 65, 48], [-120, -120, 55, 40]].forEach(([x, z, h, r], i) => {
+      const m = L.mountain({ height: h, radius: r, seed: i + 2 }); m.position.set(x, -1, z); scene.add(m);
+    });
+    L.scatter(scene, (i) => L.tree({ seed: i + 10, scale: 0.9 + (i % 5) * 0.12 }), { count: 120, rMin: 13, rMax: 95, seed: 4, avoid: (x, z) => Math.abs(x) < 3 && z > 5 });
+    L.scatter(scene, (i) => L.rock({ seed: i, scale: 0.8 }), { count: 25, rMin: 6, rMax: 40, seed: 9, avoid: (x, z) => Math.hypot(x, z) < 7 });
+    for (let i = 0; i < 7; i++) { const c = L.cloud({ seed: i + 1, scale: 2.4 }); c.position.set(-80 + i * 28, 38 + (i % 3) * 6, -60 - (i % 2) * 30); scene.add(c); clouds.push(c); }
+
+    const sign = L.signboard(config.scenes.find(s => s.data?.sign)?.data.sign || "DESA", { width: 7, height: 1.7, postH: 3.2 });
+    sign.position.set(0, 0, -4.5); scene.add(sign);
+
+    // pos ronda: 4 tiang + lantai + atap, dibangun bertahap
+    [[-1.4, -1], [1.4, -1], [-1.4, 1], [1.4, 1]].forEach(([x, z]) => { const p = L.post({ h: 2.6 }); p.position.set(5.5 + x, 0, 1 + z); p.userData.baseY = 0; posts.push(p); scene.add(p); });
+    const floor = new THREE.Mesh(new THREE.BoxGeometry(3.3, 0.18, 2.5), new THREE.MeshStandardMaterial({ color: "#a8743f", flatShading: true }));
+    floor.position.set(5.5, 0.6, 1); floor.castShadow = floor.receiveShadow = true; floor.userData.baseY = 0.6; posts.push(floor); scene.add(floor);
+    roof = new THREE.Mesh(new THREE.ConeGeometry(2.7, 1.3, 4), new THREE.MeshStandardMaterial({ color: "#b5543a", flatShading: true }));
+    roof.position.set(5.5, 3.25, 1); roof.rotation.y = Math.PI / 4; roof.scale.set(1, 1, 0.8); roof.castShadow = true; roof.userData.baseY = 3.25; scene.add(roof);
+
+    // properti kecil
+    const crate = new THREE.Mesh(new THREE.BoxGeometry(0.7, 0.5, 0.7), new THREE.MeshStandardMaterial({ color: "#c9a25a", flatShading: true }));
+    crate.position.set(3, 0.25, 3.2); crate.castShadow = true; scene.add(crate);
+
+    kades = L.character({ shirt: "#1d1d22", pants: "#8a5a2b", sarong: true, hat: "peci", hatColor: "#5a3b22", mustache: true });
+    scene.add(kades.group);
+  },
+
+  frame(t, ctx) {
+    const { scene: sc, local, progress } = ctx;
+    const shot = sc.data.shot;
+    const cam = S.camera;
+    clouds.forEach((c, i) => { c.position.x = -80 + i * 28 + t * (0.6 + (i % 3) * 0.2); });
+
+    // status bangunan berdasarkan waktu global (konsisten antar scene)
+    const buildScene = ctx.timeline.find(s => s.data.shot === "build");
+    const bp = buildScene ? clamp((t - buildScene.start - 0.6) / (buildScene.duration - 1.2)) : 1;
+    posts.forEach((p, i) => L.buildIn(p, clamp(bp * 5 - i)));
+    L.buildIn(roof, clamp(bp * 5 - 4.2), { from: 3 });
+
+    const clock = document.getElementById("clock");
+    clock.style.opacity = sc.data.clock ? inOut(local, sc.duration, 0.3, 0.3) : 0;
+    if (sc.data.clock) document.getElementById("clockT").textContent = sc.data.clock;
+
+    // posisi & pose karakter
+    kades.group.position.set(0, 0, -1.5); kades.group.rotation.y = 0;
+    if (shot === "establish") {
+      L.cameraPath(cam, [{ t: 0, pos: [0, 30, 70], look: [0, 0, 0] }, { t: sc.duration, pos: [0, 16, 38], look: [0, 1, 0] }], local);
+      L.pose(kades, t, {});
+    } else if (shot === "intro") {
+      L.cameraPath(cam, [{ t: 0, pos: [0, 2.6, 7.5], look: [0, 2.0, -2] }, { t: sc.duration, pos: [0, 2.3, 5.2], look: [0, 1.9, -2] }], local);
+      L.pose(kades, t, { talk: 1, wave: local < 1.2 ? 1 - local / 1.2 : 0 });
+    } else if (shot === "talk") {
+      L.cameraPath(cam, [{ t: 0, pos: [2.2, 2.0, 4.2], look: [0, 1.9, -1.5] }, { t: sc.duration, pos: [-1.6, 2.1, 4.0], look: [0, 1.9, -1.5] }], local);
+      L.pose(kades, t, { talk: 1, point: Math.sin(local * 1.3) > 0.6 ? 1 : 0 });
+    } else if (shot === "build") {
+      kades.group.position.set(2.6, 0, 2.8); kades.group.rotation.y = Math.PI / 2.6;
+      L.cameraPath(cam, [{ t: 0, pos: [10.5, 4.2, 10.5], look: [4.6, 1.3, 1.6] }, { t: sc.duration, pos: [8.5, 3.8, 11.5], look: [4.4, 1.4, 1.8] }], local);
+      L.pose(kades, t, { hammer: 1, talk: 0.4 });
+    } else if (shot === "topdown") {
+      kades.group.position.set(2.5, 0, 3); kades.group.rotation.y = local * 0.6;
+      L.cameraPath(cam, [{ t: 0, pos: [2, 22, 2.5], look: [2, 0, 1.5] }, { t: sc.duration, pos: [2, 17, 2.2], look: [2, 0, 1.4] }], local);
+      L.pose(kades, t, { walk: 1 });
+    } else {
+      L.cameraPath(cam, [{ t: 0, pos: [0, 12, 26], look: [0, 1, 0] }, { t: sc.duration, pos: [0, 30, 72], look: [0, 0, 0], ease: "inOutQuad" }], local);
+      L.pose(kades, t, { wave: 1 });
+    }
+    S.render();
+  },
+};
+</script>
+</body>
+</html>

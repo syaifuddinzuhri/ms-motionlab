@@ -1,0 +1,19 @@
+{
+  "title": "Cara Kerja Internet dalam 1 Menit",
+  "output": "cara-kerja-internet",
+  "width": 1920,
+  "height": 1080,
+  "fps": 30,
+  "scene": "scene.html",
+  "voice": "id-ID-GadisNeural",
+  "theme": { "bg1": "#0b1d3a", "bg2": "#103a5c", "accent": "#26d0ce", "text": "#ffffff", "font": "Montserrat" },
+  "captions": { "maxWords": 8, "highlight": "#26d0ce", "bottom": 0.07 },
+  "music": null,
+  "scenes": [
+    { "narration": "Setiap kali kamu buka YouTube, data kamu keliling dunia dalam hitungan milidetik. Gimana caranya?", "data": { "layout": "title", "kicker": "EDUKASI", "title": "Cara Kerja Internet", "subtitle": "dalam 1 menit", "emoji": "🌐" } },
+    { "narration": "Pertama, video dipecah jadi potongan kecil yang namanya paket data.", "data": { "layout": "bullets", "title": "1. Paket Data", "items": ["📦 Data dipecah kecil-kecil", "🏷️ Tiap paket punya alamat tujuan"] } },
+    { "narration": "Paket itu lewat kabel bawah laut yang panjangnya lebih dari satu juta kilometer.", "data": { "layout": "stat", "value": 1400000, "suffix": " km", "label": "kabel internet bawah laut" } },
+    { "narration": "Lalu router memilih jalur tercepat, dan HP kamu menyusun ulang paketnya jadi video utuh.", "data": { "layout": "bullets", "title": "2. Router & Perangkat", "items": ["🛣️ Router pilih jalur tercepat", "📱 HP menyusun ulang paket"] } },
+    { "narration": "Jadi internet itu bukan awan. Internet itu kabel, cahaya, dan miliaran paket kecil. Subscribe buat fakta teknologi berikutnya.", "data": { "layout": "quote", "title": "Internet = kabel + cahaya + paket", "emoji": "💡" } }
+  ]
+}

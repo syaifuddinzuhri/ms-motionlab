@@ -1,0 +1,95 @@
+<!doctype html>
+<html>
+<head>
+<meta charset="utf-8">
+<link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@500;800;900&family=Poppins:wght@500;800&display=swap" rel="stylesheet">
+<style>
+  :root{--bg1:#0b1d3a;--bg2:#06283d;--accent:#26d0ce;--text:#fff;--font:Montserrat}
+  html,body{margin:0;width:100vw;height:100vh;overflow:hidden;background:var(--bg1);font-family:var(--font),Arial,sans-serif;color:var(--text)}
+  #bg{position:absolute;inset:-20%;background:radial-gradient(circle at 30% 30%,var(--bg2),var(--bg1) 60%)}
+  .blob{position:absolute;border-radius:50%;filter:blur(6vmin);opacity:.35;background:var(--accent)}
+  #img{position:absolute;inset:0;background-size:cover;background-position:center;opacity:0}
+  #shade{position:absolute;inset:0;background:linear-gradient(180deg,rgba(0,0,0,.15),rgba(0,0,0,.55));opacity:0}
+  #stage{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:0 8vw;text-align:center;box-sizing:border-box;padding-bottom:18vh}
+  @media (orientation:landscape){#stage{padding-bottom:30vh}.title{font-size:11vmin}.emoji{font-size:16vmin;margin-bottom:1.5vmin}.stat{font-size:28vmin}.items{margin-top:3vmin}}
+  .kicker{font-weight:800;letter-spacing:.2em;color:var(--accent);font-size:4vmin;margin-bottom:2vmin}
+  .title{font-weight:900;font-size:13vmin;line-height:1.02;text-shadow:0 1vmin 3vmin rgba(0,0,0,.35)}
+  .subtitle{font-weight:500;font-size:5.4vmin;opacity:.9;margin-top:2.5vmin}
+  .emoji{font-size:22vmin;margin-bottom:3vmin}
+  .stat{font-weight:900;font-size:34vmin;line-height:1;color:var(--accent)}
+  .items{display:flex;flex-direction:column;gap:3.2vmin;margin-top:5vmin;align-items:flex-start}
+  .item{font-weight:800;font-size:6.8vmin;background:rgba(255,255,255,.08);border-left:1.2vmin solid var(--accent);padding:2vmin 4vmin;border-radius:1.5vmin;text-align:left}
+  .bar{position:absolute;left:0;top:0;height:.8vmin;background:var(--accent)}
+</style>
+</head>
+<body>
+<div id="bg"></div><div id="img"></div><div id="shade"></div>
+<div class="bar" id="bar"></div>
+<div id="stage"></div>
+<script type="module">
+import { ease, clamp, inOut, lerp, wobble } from "/_engine/lib/anim.js";
+const $ = (s) => document.querySelector(s);
+const stage = $("#stage");
+let blobs = [], built = -1, cfg;
+
+function build(sc) {
+  const d = sc.data, el = [];
+  stage.innerHTML = "";
+  const add = (cls, html) => { const e = document.createElement("div"); e.className = cls; e.innerHTML = html; stage.appendChild(e); el.push(e); return e; };
+  if (d.emoji) add("emoji", d.emoji);
+  if (d.kicker) add("kicker", d.kicker);
+  if (d.layout === "stat") { add("stat", "0"); if (d.label) add("subtitle", d.label); }
+  else {
+    if (d.title) add("title", d.title);
+    if (d.subtitle) add("subtitle", d.subtitle);
+  }
+  if (d.layout === "bullets") { const box = add("items", ""); (d.items || []).forEach((it) => { const i = document.createElement("div"); i.className = "item"; i.textContent = it; box.appendChild(i); }); }
+  const img = $("#img");
+  img.style.backgroundImage = d.image ? `url("${d.image}")` : "none";
+  return el;
+}
+
+window.video = {
+  setup({ config }) {
+    cfg = config;
+    const th = config.theme || {};
+    for (const [k, v] of Object.entries(th)) document.documentElement.style.setProperty("--" + k, v);
+    for (let i = 0; i < 4; i++) { const b = document.createElement("div"); b.className = "blob"; $("#bg").appendChild(b); blobs.push(b); }
+  },
+  frame(t, ctx) {
+    const { scene: sc, local } = ctx, d = sc.data, dur = sc.duration;
+    if (built !== sc.index) { build(sc); built = sc.index; }
+    // latar bergerak pelan
+    blobs.forEach((b, i) => {
+      const s = 40 + i * 12;
+      b.style.width = b.style.height = s + "vmin";
+      b.style.left = 50 + Math.sin(t * 0.25 + i * 1.7) * 35 - s / 2 + "%";
+      b.style.top = 50 + Math.cos(t * 0.2 + i * 2.3) * 30 - s / 2 + "%";
+    });
+    $("#bar").style.width = (t / ctx.total) * 100 + "%";
+    // gambar latar Ken Burns
+    const hasImg = !!d.image;
+    $("#img").style.opacity = hasImg ? inOut(local, dur, 0.5, 0.4) : 0;
+    $("#shade").style.opacity = hasImg ? 1 : 0;
+    const z = 1.05 + (local / dur) * 0.12;
+    $("#img").style.transform = `scale(${z}) translate(${(d.panX ?? -1) * local * 0.4}%, ${(d.panY ?? 0) * local * 0.4}%)`;
+    // elemen masuk berurutan (stagger) + keluar bareng
+    const kids = [...stage.children];
+    kids.forEach((e, i) => {
+      const p = clamp((local - 0.12 - i * 0.18) / 0.55);
+      const out = clamp((dur - local) / 0.35);
+      const k = ease.outBack(p) * ease.inOutQuad(out);
+      e.style.opacity = Math.min(p * 1.5, out);
+      e.style.transform = `translateY(${(1 - k) * 6}vmin) scale(${0.85 + 0.15 * k})`;
+      if (e.classList.contains("items")) [...e.children].forEach((it, j) => {
+        const q = clamp((local - 0.5 - j * (dur - 1) / Math.max(1, e.children.length) * 0.8) / 0.4);
+        it.style.opacity = q; it.style.transform = `translateX(${(1 - ease.outCubic(q)) * -10}vmin)`;
+      });
+      if (e.classList.contains("stat")) e.textContent = Math.round((d.value || 0) * ease.outExpo(clamp((local - 0.2) / 1.6))).toLocaleString("id-ID") + (d.suffix || "");
+      if (e.classList.contains("emoji")) e.style.transform += ` rotate(${wobble(t, i, 1.5) * 6}deg)`;
+    });
+  },
+};
+</script>
+</body>
+</html>

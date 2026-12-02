@@ -1,0 +1,21 @@
+{
+  "title": "Desa Kita - Hari 1",
+  "output": "desa-kita-hari-1",
+  "width": 1080,
+  "height": 1920,
+  "fps": 30,
+  "scene": "scene.html",
+  "voice": "id-ID-ArdiNeural",
+  "rate": "+4%",
+  "hud": { "badge": "HARI 1" },
+  "captions": { "maxWords": 6, "highlight": "#ffd400" },
+  "music": null,
+  "scenes": [
+    { "id": "establish", "narration": "Hari pertama. Saya bikin desa yang isinya diatur sama kalian.", "data": { "shot": "establish" } },
+    { "id": "intro", "narration": "Kenalin, saya kepala desanya. Warganya baru satu, ya saya sendiri.", "data": { "shot": "intro", "sign": "DESA KITA" } },
+    { "id": "rules", "narration": "Aturannya gampang. Follow jadi warga. Komen usul bangunan. Usulan paling banyak like, besok saya bangun.", "data": { "shot": "talk" } },
+    { "id": "build", "narration": "Karena hari ini belum ada yang usul, saya bangun pos ronda dulu.", "data": { "shot": "build", "clock": "07:30" } },
+    { "id": "top", "narration": "Komen, mau dibangun apa besok?", "data": { "shot": "topdown" } },
+    { "id": "outro", "narration": "", "minDuration": 2.5, "data": { "shot": "outro" } }
+  ]
+}

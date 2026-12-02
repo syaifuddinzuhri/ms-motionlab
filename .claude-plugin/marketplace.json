@@ -1,0 +1,14 @@
+{
+  "name": "ms-motionlab",
+  "description": "MS MotionLab: studio video AI untuk YouTube/Shorts/TikTok/Reels, render MP4 langsung atau paket produksi",
+  "owner": {
+    "name": "syaifuddinzuhri"
+  },
+  "plugins": [
+    {
+      "name": "ms-motionlab",
+      "source": "./",
+      "description": "Render MP4 (3D low-poly / motion 2D + TTS + caption) atau paket produksi video, genre & bahasa apa pun, portrait/landscape"
+    }
+  ]
+}

@@ -1,0 +1,20 @@
+{
+  "name": "ms-motionlab-engine",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "Render video MP4 dari scene HTML (Three.js/Canvas/CSS) + narasi TTS + caption + musik",
+  "bin": {
+    "render-video": "render.mjs"
+  },
+  "scripts": {
+    "setup": "npm install && npx playwright install chromium",
+    "render": "node render.mjs"
+  },
+  "dependencies": {
+    "ffmpeg-static": "^5.2.0",
+    "msedge-tts": "^2.0.0",
+    "playwright": "^1.50.0",
+    "three": "^0.170.0"
+  }
+}
